@@ -984,8 +984,8 @@ function wrapPt(t,maxW,sz){
   }
   if(line)out.push(line);return out.length?out:[''];
 }
-function colWidths(sec,avail){
-  const pad=10,need=sec.cols.map((c,i)=>Math.max(tw(c[0],8)*1.12,...sec.rows.map(r=>tw(r[i]&&r[i].t!==undefined?r[i].t:r[i],8)))+pad);
+function colWidths(sec,avail,fs){
+  fs=fs||8;const pad=10,need=sec.cols.map((c,i)=>Math.max(tw(c[0],fs)*1.12,...sec.rows.map(r=>tw(r[i]&&r[i].t!==undefined?r[i].t:r[i],fs)))+pad);
   const fx=[],fl=[];sec.cols.forEach((c,i)=>(c[1]?fl:fx).push(i));
   const w=need.map((x,i)=>sec.cols[i][1]?x:Math.min(x,170));   /* ID-type columns get their full text width */
   let used=fx.reduce((a,i)=>a+w[i],0);
@@ -997,33 +997,116 @@ function colWidths(sec,avail){
     [...fl.keys()].sort((a,b)=>want[b]-want[a]).forEach(j=>{const add=Math.max(0,Math.min(want[j]-min,spare));w[fl[j]]+=add;spare-=add})}   /* the wide column gets the space first */
   return w;
 }
+/* ---- PDF designs: the chosen one is used by every PDF (records, month reports, Sanity report) ---- */
+var PDFDS=[
+ {id:'corp',name:'Corporate Blue',ink:'14284b',sub:'6b7280',acc:'2f67e8',thBg:'e3eaf5',thInk:'14284b',thLine:'14284b',thW:1.2,zeb:'f3f6fb',line:'d3dae6',hdr:'underline',rule:2.5,grid:0},
+ {id:'ocean',name:'Ocean Teal',ink:'0b4f5c',sub:'5b7a82',acc:'0ea5a4',thBg:'d9f1f0',thInk:'0b4f5c',thLine:'0ea5a4',thW:1.4,zeb:'f1fafa',line:'cfe5e4',hdr:'underline',rule:2.5,grid:0},
+ {id:'forest',name:'Forest Green',ink:'14532d',sub:'5f7a68',acc:'22a35a',thBg:'dff3e6',thInk:'14532d',thLine:'14532d',thW:1.2,zeb:'f2faf4',line:'cfe6d6',hdr:'leftbar',grid:0},
+ {id:'sunset',name:'Sunset Orange',ink:'7c2d12',sub:'8a6a5a',acc:'f97316',thBg:'ffedd5',thInk:'7c2d12',thLine:'f97316',thW:1.4,zeb:'fff7ed',line:'f1d9c4',hdr:'underline',rule:3,grid:0},
+ {id:'royal',name:'Royal Purple',ink:'3b1d6e',sub:'6b6585',acc:'7c3aed',thBg:'ede4ff',thInk:'3b1d6e',thLine:'7c3aed',thW:1.4,zeb:'f7f3ff',line:'dcd2f2',hdr:'leftbar',grid:0},
+ {id:'crimson',name:'Crimson Red',ink:'7f1d1d',sub:'7a5c5c',acc:'dc2626',thBg:'fde2e2',thInk:'7f1d1d',thLine:'dc2626',thW:1.4,zeb:'fff5f5',line:'efd0d0',hdr:'top',rule:0,grid:0},
+ {id:'slate',name:'Slate Grey',ink:'1f2937',sub:'6b7280',acc:'64748b',thBg:'e5e7eb',thInk:'1f2937',thLine:'475569',thW:1.2,zeb:'f8fafc',line:'d9dde3',hdr:'underline',rule:1.5,grid:0},
+ {id:'mono',name:'Mono Black',ink:'111111',sub:'666666',acc:'111111',thBg:'',thInk:'111111',thLine:'111111',thW:1.6,zeb:'',line:'cccccc',hdr:'plain',rule:1.2,grid:0},
+ {id:'ledger',name:'Classic Ledger',ink:'1c1917',sub:'78716c',acc:'b45309',thBg:'faf5ea',thInk:'1c1917',thLine:'b45309',thW:1.6,zeb:'',line:'d6cfc2',hdr:'center',grid:1},
+ {id:'pastel',name:'Soft Pastel',ink:'5b3a6e',sub:'8a7a96',acc:'ec4899',thBg:'fce7f3',thInk:'5b3a6e',thLine:'f9a8d4',thW:1.2,zeb:'fdf4fa',line:'f0d9e8',hdr:'boxed',grid:0},
+ {id:'minimal',name:'Clean Minimal',ink:'0f172a',sub:'94a3b8',acc:'0f172a',thBg:'',thInk:'475569',thLine:'cbd5e1',thW:0.8,zeb:'',line:'eef2f6',hdr:'plain',rule:0,grid:0},
+ {id:'bold',name:'Bold Accent',ink:'0b1220',sub:'64748b',acc:'2563eb',thBg:'',thInk:'2563eb',thLine:'2563eb',thW:2,zeb:'eff6ff',line:'dbe4f0',hdr:'leftbar',bar:8,grid:0},
+ {id:'serif',name:'Classic Serif',ff:'serif',ink:'1a1a1a',sub:'555555',acc:'7f1d1d',thBg:'',thInk:'1a1a1a',thLine:'1a1a1a',thW:1.2,zeb:'',line:'d9d9d9',hdr:'center',th:'line',sec:'rule',ft:'center',grid:0},
+ {id:'grid',name:'Boxed Grid',ink:'111827',sub:'6b7280',acc:'334155',thBg:'e5e7eb',thInk:'111827',thLine:'334155',thW:1.2,zeb:'',line:'9ca3af',hdr:'underline',rule:1.5,tbl:'grid',grid:0},
+ {id:'cards',name:'Card Rows',ink:'0c4a6e',sub:'5b7c8d',acc:'0891b2',thBg:'',thInk:'0c4a6e',thLine:'0891b2',thW:1,zeb:'f2fafc',line:'a9cfdb',hdr:'corner',th:'line',tbl:'cards',sec:'tab',grid:0},
+ {id:'dots',name:'Dotted Ledger',ink:'422006',sub:'8a6d4b',acc:'a16207',thBg:'',thInk:'422006',thLine:'a16207',thW:1,zeb:'',line:'b8a07a',hdr:'split',th:'dbl',tbl:'dots',sec:'caps',grid:0},
+ {id:'band',name:'Banner Light',ink:'1e3a8a',sub:'5b6b9a',acc:'1d4ed8',band:'e8f0fe',thBg:'dbe7fd',thInk:'1e3a8a',thLine:'1d4ed8',thW:1.4,zeb:'f6f9ff',line:'cddcf7',hdr:'band',sec:'tab',grid:0},
+ {id:'split',name:'Split Header',ink:'18181b',sub:'71717a',acc:'f43f5e',thBg:'',thInk:'18181b',thLine:'f43f5e',thW:1.4,zeb:'',line:'e4e4e7',hdr:'split',th:'line',sec:'rule',grid:0},
+ {id:'compact',name:'Compact Dense',ink:'134e4a',sub:'5f8581',acc:'0f766e',thBg:'ccfbf1',thInk:'134e4a',thLine:'0f766e',thW:1,zeb:'f0fdfa',line:'cfe9e5',hdr:'plain',rule:1.2,cfs:7,lh:8.6,pad:3,thh:16,sec:'caps',grid:0},
+ {id:'big',name:'Big Print',ink:'0a0a0a',sub:'525252',acc:'ea580c',thBg:'f1f5f9',thInk:'0a0a0a',thLine:'ea580c',thW:2,zeb:'f8fafc',line:'cbd5e1',hdr:'underline',rule:3,cfs:10,lh:13,pad:8,thh:24,grid:0},
+ {id:'corner',name:'Corner Tag',ink:'312e81',sub:'6b6ba3',acc:'4f46e5',thBg:'eef2ff',thInk:'312e81',thLine:'4f46e5',thW:1.2,zeb:'f8f9ff',line:'d6d9f5',hdr:'corner',rule:1.2,sec:'rule',grid:0},
+ {id:'book',name:'Ledger Book',ff:'serif',ink:'3b2a14',sub:'857158',acc:'92400e',thBg:'f3ead3',thInk:'3b2a14',thLine:'92400e',thW:1.4,zeb:'',line:'c9b48a',hdr:'center',tbl:'grid',sec:'caps',ft:'center',grid:0},
+ {id:'slatebn',name:'Slate Banner',ink:'1e293b',sub:'64748b',acc:'475569',band:'e2e8f0',thBg:'cbd5e1',thInk:'1e293b',thLine:'475569',thW:1.2,zeb:'eef2f7',line:'cbd5e1',hdr:'band',sec:'tab',grid:0},
+ {id:'rose',name:'Rose Cards',ink:'881337',sub:'9b6074',acc:'e11d48',thBg:'',thInk:'881337',thLine:'e11d48',thW:1,zeb:'fff1f4',line:'f1b8c6',hdr:'corner',th:'dbl',tbl:'cards',sec:'tab',grid:0}
+];
+function PDFD(){var id='corp';try{id=(U()&&U().pdfDesign)||'corp'}catch(e){}return PDFDS.filter(function(d){return d.id===id})[0]||PDFDS[0]}
+function pdThumbs(){var out='';PDFDS.forEach(function(d,idx){
+ if(idx===12)out+='<div class="pdgh">More layouts \u2013 different formats, not only colours</div>';
+ var h=function(c){return '#'+c},tt='<b style="color:'+h(d.ink)+'">Report</b>',rule='',wrap='',left='',hs='';
+ var fam=d.ff==='serif'?'font-family:Georgia,\'Times New Roman\',serif;':'';
+ if(d.hdr==='underline')rule='<i class="pdr" style="background:'+h(d.acc)+';height:'+(d.rule>2?3:2)+'px"></i>';
+ else if(d.hdr==='plain'&&d.rule)rule='<i class="pdr" style="background:'+h(d.ink)+';height:1px"></i>';
+ else if(d.hdr==='center'){tt='<b style="color:'+h(d.ink)+';text-align:center;display:block">Report</b>';rule='<i class="pdr" style="background:'+h(d.acc)+';height:1px"></i><i class="pdr" style="background:'+h(d.acc)+';height:1px;margin-top:-3px"></i>'}
+ else if(d.hdr==='boxed')wrap='border:1.5px solid '+h(d.acc)+';margin:5px 6px 6px;padding:3px 5px';
+ else if(d.hdr==='band'){wrap='background:'+h(d.band||d.thBg)+';border-left:4px solid '+h(d.acc)+';margin:4px 6px 5px;padding:3px 5px'}
+ else if(d.hdr==='split'){wrap='justify-content:space-between';rule='<i class="pdr" style="background:'+h(d.acc)+';height:3px"></i>'}
+ else if(d.hdr==='corner'){left='<span class="pdb" style="background:'+h(d.acc)+';width:13px;height:13px;color:#fff;text-align:center;font:800 8px/13px sans-serif">R</span>';rule='<i class="pdr" style="background:'+h(d.acc)+';height:1px"></i>'}
+ if(d.hdr==='leftbar')left='<span class="pdb" style="background:'+h(d.acc)+';width:'+(d.bar?5:3)+'px"></span>';
+ var top='<i class="pdtop" style="background:'+h(d.acc)+';height:'+(d.hdr==='top'?5:2)+'px"></i>';
+ var sc='';if(d.sec==='rule')sc='<div class="pdsc"><b style="color:'+h(d.ink)+'">Tasks</b><i style="background:'+h(d.line)+'"></i></div>';
+ else if(d.sec==='tab')sc='<div class="pdsc"><b style="background:'+h(d.acc)+';color:#fff;padding:1px 5px;border-radius:2px">Tasks</b></div>';
+ else if(d.sec==='caps')sc='<div class="pdsc"><b style="color:'+h(d.acc)+';letter-spacing:1px;font-size:5.5px">TASKS</b><i style="background:'+h(d.line)+'"></i></div>';
+ var tbs=d.tbl,pad=d.cfs&&d.cfs>8?'4px 3px':d.cfs&&d.cfs<8?'1px 3px':'2px 3px';
+ var thb=d.th==='dbl'?'border-top:1px solid '+h(d.thLine)+';border-bottom:3px double '+h(d.thLine):d.th==='line'?'border-top:'+(d.thW>1.5?2:1)+'px solid '+h(d.thLine)+';border-bottom:1px solid '+h(d.thLine):'border-bottom:'+(d.thW>1.5?2:1)+'px solid '+h(d.thLine);
+ var th='<div class="pdth" style="padding:'+pad+';background:'+(d.thBg?h(d.thBg):'transparent')+';color:'+h(d.thInk)+';'+thb+(tbs==='grid'?';border-left:1px solid '+h(d.line)+';border-right:1px solid '+h(d.line):'')+'"><span>#</span><span>Date</span><span>Hrs</span></div>';
+ var rows=[0,1,2].map(function(i){var bg=(i%2&&d.zeb)?h(d.zeb):'transparent',st='background:'+bg+';padding:'+pad+';';
+  if(tbs==='cards')st+='border:1px solid '+h(d.line)+';border-radius:3px;margin:2px 0;';
+  else if(tbs==='dots')st+='border-bottom:1px dotted '+h(d.line)+';';
+  else if(tbs==='grid')st+='border-bottom:1px solid '+h(d.line)+';border-left:1px solid '+h(d.line)+';border-right:1px solid '+h(d.line)+';';
+  else st+='border-bottom:1px solid '+h(d.line)+(d.grid?';border-left:1px solid '+h(d.line)+';border-right:1px solid '+h(d.line):'')+';';
+  return '<div class="pdrw" style="'+st+'"><span>1</span><span>26/11</span><span>9 h</span></div>'}).join('');
+ var tl=d.hdr==='split'?'<small style="color:#888;font-size:6px;font-weight:500;align-self:flex-end">name | 3 task(s)</small>':'';
+ var mid=d.hdr==='split'?'<div style="display:flex;justify-content:space-between;width:100%">'+tt+tl+'</div>':'<div>'+tt+'<small>name | 3 task(s)</small></div>';
+ out+='<button type="button" class="pdc" data-pd="'+d.id+'" style="--ac:'+h(d.acc)+'" aria-label="'+d.name+'"><span class="pdm" style="'+fam+'">'+top+'<div class="pdhd" style="'+wrap+'">'+left+mid+'</div>'+rule+sc+'<div class="pdtb">'+th+rows+'</div></span><span class="pdn">'+d.name+'</span></button>'});
+ return out}
 function buildPdf(title,sub,sections){
-  const PW=842,PH=595,M=36,pages=[];let cur,y;
-  const txt=(x,yy,t,sz,b)=>cur.push(`BT /${b?'F2':'F1'} ${sz} Tf ${x.toFixed(2)} ${yy} Td (${pesc(t)}) Tj ET`);
+  const PW=842,PH=595,M=36,pages=[];let cur,y;const D=PDFD();
+  const fN=b=>D.ff==='serif'?(b?'F4':'F3'):(b?'F2':'F1');
+  const txt=(x,yy,t,sz,b,tc)=>cur.push(`BT /${fN(b)} ${sz} Tf ${tc?tc+' Tc ':(D.sec==='caps'?'0 Tc ':'')}${x.toFixed(2)} ${yy} Td (${pesc(t)}) Tj ET`);
   const rgb=h=>[0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');
   const box=(x,yy,w,hh,col)=>cur.push(`${rgb(col)} rg ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${hh.toFixed(2)} re f`);
   const fc=col=>cur.push(`${rgb(col)} rg`);
-  const ln=(x1,y1,x2,y2)=>cur.push(`${rgb('d3dae6')} RG 0.6 w ${x1} ${y1} m ${x2.toFixed(2)} ${y2} l S`);
-  const np=()=>{cur=[];pages.push(cur);box(0,PH-6,PW,6,'14284b');y=PH-M-6};
-  np();box(0,PH-70,PW,70,'14284b');box(0,PH-73,PW,3,'2f67e8');fc('ffffff');txt(M,PH-36,title,17,1);fc('c9d6ee');txt(M,PH-56,sub,9,0);y=PH-73-26;
+  const ln=(x1,y1,x2,y2)=>cur.push(`${rgb(D.line)} RG 0.6 w ${x1} ${y1} m ${x2.toFixed(2)} ${y2} l S`);
+  const lnd=(x1,y1,x2,y2)=>cur.push(`${rgb(D.line)} RG 0.7 w [1 2] 0 d ${x1} ${y1} m ${x2.toFixed(2)} ${y2} l S [] 0 d`);
+  const rrp=(x,yy,w,hh,r,op)=>{const k=.5523*r,f=n=>n.toFixed(2);cur.push(`${f(x+r)} ${f(yy)} m ${f(x+w-r)} ${f(yy)} l ${f(x+w-r+k)} ${f(yy)} ${f(x+w)} ${f(yy+r-k)} ${f(x+w)} ${f(yy+r)} c ${f(x+w)} ${f(yy+hh-r)} l ${f(x+w)} ${f(yy+hh-r+k)} ${f(x+w-r+k)} ${f(yy+hh)} ${f(x+w-r)} ${f(yy+hh)} c ${f(x+r)} ${f(yy+hh)} l ${f(x+r-k)} ${f(yy+hh)} ${f(x)} ${f(yy+hh-r+k)} ${f(x)} ${f(yy+hh-r)} c ${f(x)} ${f(yy+r)} l ${f(x)} ${f(yy+r-k)} ${f(x+r-k)} ${f(yy)} ${f(x+r)} ${f(yy)} c h ${op}`)};
+  const tbh=D.hdr==='top'?9:4,np=()=>{cur=[];pages.push(cur);box(0,PH-tbh,PW,tbh,D.acc);y=PH-M-6};
+  const drawHead=()=>{const tb=tw(title,19)*1.08,ts=tw(sub,9);
+    if(D.hdr==='band'){box(M,PH-72,PW-2*M,58,D.band||D.thBg);box(M,PH-72,8,58,D.acc);fc(D.ink);txt(M+24,PH-42,title,19,1);fc(D.sub);txt(M+24,PH-60,sub,9,0);y=PH-72-26}
+    else if(D.hdr==='split'){fc(D.ink);txt(M,PH-42,title,22,1);fc(D.sub);txt(PW-M-ts,PH-42,sub,9,0);box(M,PH-54,PW-2*M,3,D.acc);y=PH-54-30}
+    else if(D.hdr==='corner'){box(M,PH-72,36,36,D.acc);fc('ffffff');txt(M+10.8,PH-61,(title.trim().charAt(0)||'R').toUpperCase(),20,1);fc(D.ink);txt(M+50,PH-50,title,19,1);fc(D.sub);txt(M+50,PH-66,sub,9,0);box(M,PH-78,PW-2*M,D.rule||1.2,D.acc);y=PH-78-26}
+    else if(D.hdr==='leftbar'){box(M,PH-64,D.bar||5,42,D.acc);fc(D.ink);txt(M+16,PH-40,title,19,1);fc(D.sub);txt(M+16,PH-58,sub,9,0);y=PH-64-26}
+    else if(D.hdr==='center'){fc(D.ink);txt((PW-tb)/2,PH-40,title,19,1);fc(D.sub);txt((PW-ts)/2,PH-58,sub,9,0);box(M,PH-66,PW-2*M,1.6,D.acc);box(M,PH-70,PW-2*M,.6,D.acc);y=PH-70-26}
+    else if(D.hdr==='boxed'){cur.push(`${rgb(D.acc)} RG 1.3 w ${M} ${PH-72} ${PW-2*M} 50 re S`);fc(D.ink);txt(M+16,PH-44,title,19,1);fc(D.sub);txt(M+16,PH-62,sub,9,0);y=PH-72-26}
+    else{fc(D.ink);txt(M,PH-40,title,19,1);fc(D.sub);txt(M,PH-58,sub,9,0);if(D.hdr==='underline')box(M,PH-68,PW-2*M,D.rule||2.5,D.acc);else if(D.rule>0)box(M,PH-68,PW-2*M,D.rule,D.ink);y=PH-68-26}};
+  np();drawHead();
   for(const sec of sections){
-    const cw=colWidths(sec,PW-2*M),total=cw.reduce((a,b)=>a+b,0);
-    const hdr=()=>{box(M,y-15,total,20,'1f3a68');fc('ffffff');let x=M;sec.cols.forEach((c,i)=>{txt(x+4,y-8,c[0],8,1);x+=cw[i]});y-=20};
+    const cw=colWidths(sec,PW-2*M,D.cfs||8),total=cw.reduce((a,b)=>a+b,0);
+    const hdr=()=>{const hh=D.thh||20,yb=y+5-hh,gv=D.tbl==='grid';
+      if(D.th==='line'||D.th==='dbl'){box(M,y+5,total,D.thW||1,D.thLine||D.ink);box(M,yb,total,D.thW||1,D.thLine||D.ink);if(D.th==='dbl')box(M,yb-2.6,total,.6,D.thLine||D.ink)}
+      else{if(D.thBg)box(M,yb,total,hh,D.thBg);box(M,yb,total,D.thW||1.2,D.thLine||D.ink)}
+      fc(D.thInk);let x=M;sec.cols.forEach((c,i)=>{txt(x+4,yb+7,c[0],D.cfs||8,1);if((D.grid||gv)&&i)ln(x,yb,x,y+5);x+=cw[i]});
+      if(gv){ln(M,yb,M,y+5);ln(M+total,yb,M+total,y+5)}
+      y-=hh;if(D.th==='dbl')y-=3};
     if(y<M+70)np();
-    box(M,y-12,4,15,'2f67e8');fc('14284b');txt(M+11,y-10,sec.head,11.5,1);y-=24;hdr();
+    {const sh=D.sec||'bar';
+     if(sh==='rule'){fc(D.ink);txt(M,y-10,sec.head,11.5,1);ln(M+tw(sec.head,11.5)*1.08+10,y-6,PW-M,y-6)}
+     else if(sh==='tab'){const w0=tw(sec.head,10.5)*1.1+20;box(M,y-14,w0,19,D.acc);fc('ffffff');txt(M+10,y-9,sec.head,10.5,1)}
+     else if(sh==='caps'){const t0=sec.head.toUpperCase(),w0=tw(t0,9)*1.12+t0.length*1.1+10;fc(D.acc);txt(M,y-9,t0,9,1,1.1);ln(M+w0,y-6,PW-M,y-6)}
+     else{box(M,y-12,4,15,D.acc);fc(D.ink);txt(M+11,y-10,sec.head,11.5,1)}
+     y-=24;hdr()}
     if(!sec.rows.length){fc('4b5563');txt(M+4,y-9,'No records.',8,0);y-=16}
     let ri=0;for(const r of sec.rows){
-      const cells=r.map((v,i)=>wrapPt(v&&v.t!==undefined?v.t:v,cw[i]-8,8)),n=Math.max(...cells.map(c=>c.length)),h=n*10+5;
-      if(y-h<M+14){np();hdr()}
-      if(ri%2)box(M,y-h+2,total,h,'f3f6fb');let x=M;cells.forEach((c,i)=>{const col=r[i]&&r[i].c;if(col)cur.push(col.join(' ')+' rg');else fc('1f2937');c.forEach((l,k)=>txt(x+4,y-9-k*10,l,8,0));x+=cw[i]});
-      ln(M,y-h+2,M+total,y-h+2);y-=h;ri++;
+      const cfs=D.cfs||8,lh=D.lh||10,pad=D.pad===undefined?5:D.pad,cards=D.tbl==='cards',gap=cards?5:0;
+      const cells=r.map((v,i)=>wrapPt(v&&v.t!==undefined?v.t:v,cw[i]-8,cfs)),n=Math.max(...cells.map(c=>c.length)),h=n*lh+pad;
+      if(y-h-gap<M+14){np();hdr()}
+      if(cards){if(ri%2&&D.zeb){fc(D.zeb);rrp(M,y-h+2,total,h,5,'f')}cur.push(`${rgb(D.line)} RG 0.9 w`);rrp(M,y-h+2,total,h,5,'S')}
+      else if(ri%2&&D.zeb)box(M,y-h+2,total,h,D.zeb);let x=M;cells.forEach((c,i)=>{const col=r[i]&&r[i].c;if(col)cur.push(col.join(' ')+' rg');else fc('1f2937');c.forEach((l,k)=>txt(x+4,y-(cfs+1)-k*lh,l,cfs,0));x+=cw[i]});
+      if(D.grid||D.tbl==='grid'){const gg=D.tbl==='grid';let gx=M;cw.forEach((w0,i)=>{if(i||gg)ln(gx,y-h+2,gx,y+2);gx+=w0});if(gg)ln(gx,y-h+2,gx,y+2)}
+      if(D.tbl==='dots')lnd(M,y-h+2,M+total,y-h+2);else if(!cards)ln(M,y-h+2,M+total,y-h+2);y-=h+gap;ri++;
     }
     y-=14;
   }
-  const N=pages.length;pages.forEach((pg,i)=>{const t='Page '+(i+1)+' of '+N;pg.push(`${rgb('c3cbd9')} RG 0.6 w ${M} 32 m ${PW-M} 32 l S`,`${rgb('6b7280')} rg`,`BT /F1 8 Tf ${M} 18 Td (${pesc(title)}) Tj ET`,`BT /F1 8 Tf ${(PW-M-tw(t,8)).toFixed(2)} 18 Td (${pesc(t)}) Tj ET`)});
-  const objs=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
+  const N=pages.length;pages.forEach((pg,i)=>{const t='Page '+(i+1)+' of '+N;
+    if(D.ft==='center')pg.push(`${rgb('6b7280')} rg`,`BT /${fN(0)} 8 Tf ${((PW-tw(t,8))/2).toFixed(2)} 18 Td (${pesc(t)}) Tj ET`);
+    else pg.push(`${rgb(D.line)} RG 0.6 w ${M} 32 m ${PW-M} 32 l S`,`${rgb('6b7280')} rg`,`BT /${fN(0)} 8 Tf ${M} 18 Td (${pesc(title)}) Tj ET`,`BT /${fN(0)} 8 Tf ${(PW-M-tw(t,8)).toFixed(2)} 18 Td (${pesc(t)}) Tj ET`)});
+  const objs=['','<< /Type /Catalog /Pages 2 0 R >>','','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
   pages.forEach(pg=>{const po=objs.length,c=pg.join('\n');kids.push(po+' 0 R');
-    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${po+1} 0 R >>`);
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents ${po+1} 0 R >>`);
     objs.push(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)});
   objs[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${N} >>`;
   let out='%PDF-1.4\n';const off=[0];
@@ -1742,7 +1825,8 @@ body.hide-notes #list .l3{display:none}
  if(S&&D&&!$('swn')){
   var sanSec=document.createElement('div');sanSec.className='sec';sanSec.innerHTML='<h3>✅ Sanity tab</h3><label class="chk"><input type="checkbox" id="son" data-a="sontoggle"> Show the Sanity tab and button</label><p class="meta" style="margin:0">Turn this off to hide Sanity from the sidebar, the toolbar and the right-click menu. Your Sanity entries are kept.</p><label class="chk" style="margin-top:12px"><input type="checkbox" id="tmon" data-a="tmtoggle"> Show the Teams update button</label><p class="meta" style="margin:0">Turn this off to hide the Teams update button on the Sanity page. Your saved Teams IDs are kept.</p>';
   var menuSec=document.createElement('div');menuSec.className='sec';menuSec.innerHTML='<h3>🧭 Left menu</h3><label class=\"chk\"><input type=\"checkbox\" id=\"sbauto\"> Close menu groups automatically</label><label for=\"sbsec\" style=\"margin-top:12px\">Close after (seconds)</label><input type=\"number\" id=\"sbsec\" min=\"3\" max=\"300\" value=\"20\"><p class=\"meta\" style=\"margin:6px 0 0\">A group such as Views or Tools closes this many seconds after you choose an item or move the mouse away. Turn it off to keep groups open until you click their heading.</p>';
-  var fsSec=document.createElement('div');fsSec.className='sec';fsSec.innerHTML='<h3>📁 Download folder &amp; schedule</h3><label class=\"chk\"><input type=\"checkbox\" id=\"fsOn\"> Save reports and backups straight into my folder</label><p class=\"meta\" id=\"fsName\" style=\"margin:6px 0 10px\">No folder chosen yet.</p><div class=\"row2\"><button type=\"button\" class=\"btn alt\" id=\"fsPick\">📁 Choose folder</button><button type=\"button\" class=\"btn alt\" id=\"fsTest\" hidden>🧪 Save a test file</button></div><button type=\"button\" class=\"btn alt\" id=\"fsClear\" style=\"margin-top:8px\" hidden>✕ Remove folder</button><p class=\"meta\" style=\"margin:10px 0 0\">Choose any folder once. Month reports (PDF and CSV), the backup file and the Sanity PDF are saved there instead of the Downloads folder. A file with the same name is replaced. Works in Chrome and Edge. The browser may ask you to allow folder access once each time you open the app.</p><div class=\"bkdiv\"><b>⏰ Automatic backup</b></div><label class=\"chk\"><input type=\"checkbox\" id=\"bkOn\"> Back up my data automatically</label><label for=\"bkDays\" style=\"margin-top:12px\">Back up once every (days)</label><input type=\"number\" id=\"bkDays\" min=\"1\" max=\"30\" value=\"1\"><label style=\"margin-top:4px\">Set the time</label><div class=\"cpk\" data-p=\"bk\" data-sec=\"1\" data-perch=\"💾\"></div><div class=\"clk\"><select id=\"bkH\" aria-label=\"Hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"bkM\" aria-label=\"Minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><b>:</b><select id=\"bkS\" aria-label=\"Second\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"bkAP\" aria-label=\"AM or PM\"><option>AM</option><option>PM</option></select></div><label class=\"chk\" style=\"margin-top:12px\"><input type=\"checkbox\" id=\"bk2On\"> Back up twice a day (add a second time)</label><div id=\"bk2Wrap\" hidden><label style=\"margin-top:8px\">Second time</label><div class=\"cpk\" data-p=\"bk2\" data-sec=\"1\" data-perch=\"💾\"></div><div class=\"clk\"><select id=\"bk2H\" aria-label=\"Second time hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"bk2M\" aria-label=\"Second time minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><b>:</b><select id=\"bk2S\" aria-label=\"Second time second\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"bk2AP\" aria-label=\"Second time AM or PM\"><option>AM</option><option>PM</option></select></div></div><p class=\"meta\" id=\"bkLbl\" style=\"margin:6px 0 0\"></p><p class=\"meta\" id=\"bkLast\" style=\"margin:6px 0 0\"></p><p class=\"meta\" style=\"margin:6px 0 0\">For example: every 1 day at 6:00 PM. The backup runs while the app is open. If the app was closed at that time, it runs the next time you open it. With the folder above chosen, the file goes into it and replaces the same-day file.</p><button type=\"button\" class=\"btn alt\" id=\"bkNow\" style=\"margin-top:10px\">💾 Back up now</button> <button type=\"button\" class=\"btn alt\" id=\"bkRestore\" style=\"margin-top:10px\">🔄 Restore time</button><p class=\"meta\" style=\"margin:8px 0 0\"><b>Restore time</b> starts the schedule again from now. The next backup happens at the next time set on the clock (or clocks), even if a backup already ran today or the every-N-days wait is not over. Change the time first, then press it.</p><p class=\"meta\" id=\"bkWhere\" style=\"margin:8px 0 0\"></p>';
+  var fsSec=document.createElement('div');fsSec.className='sec';fsSec.innerHTML='<h3>📁 Download folder &amp; schedule</h3><label class=\"chk\"><input type=\"checkbox\" id=\"fsOn\"> Save reports and backups straight into my folder</label><p class=\"meta\" id=\"fsName\" style=\"margin:6px 0 10px\">No folder chosen yet.</p><div class=\"row2\"><button type=\"button\" class=\"btn alt\" id=\"fsPick\">📁 Choose folder</button><button type=\"button\" class=\"btn alt\" id=\"fsTest\" hidden>🧪 Save a test file</button></div><button type=\"button\" class=\"btn alt\" id=\"fsClear\" style=\"margin-top:8px\" hidden>✕ Remove folder</button><label for=\"fsEx\" style=\"margin-top:14px\">If a file with the same name is already in the folder</label><select id=\"fsEx\"><option value=\"ask\">Ask me: update or download</option><option value=\"replace\">Update it (replace the file)</option><option value=\"new\">Download a new copy (keep the old file)</option></select><p class=\"meta\" style=\"margin:6px 0 0\">Update replaces the old file. Download keeps the old file and saves a new one with the time added to its name. An automatic backup cannot ask, so it updates the file.</p><p class=\"meta\" style=\"margin:10px 0 0\">Choose any folder once. Month reports (PDF and CSV), the backup file and the Sanity PDF are saved there instead of the Downloads folder. If a file with the same name is already there, you choose below what happens. Works in Chrome and Edge. The browser may ask you to allow folder access once each time you open the app.</p><div class=\"bkdiv\"><b>⏰ Automatic backup</b></div><label class=\"chk\"><input type=\"checkbox\" id=\"bkOn\"> Back up my data automatically</label><label for=\"bkDays\" style=\"margin-top:12px\">Back up once every (days)</label><input type=\"number\" id=\"bkDays\" min=\"1\" max=\"30\" value=\"1\"><label style=\"margin-top:4px\">Set the time</label><div class=\"cpk\" data-p=\"bk\" data-sec=\"1\" data-perch=\"💾\"></div><div class=\"clk\"><select id=\"bkH\" aria-label=\"Hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"bkM\" aria-label=\"Minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><b>:</b><select id=\"bkS\" aria-label=\"Second\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"bkAP\" aria-label=\"AM or PM\"><option>AM</option><option>PM</option></select></div><label class=\"chk\" style=\"margin-top:12px\"><input type=\"checkbox\" id=\"bk2On\"> Back up twice a day (add a second time)</label><div id=\"bk2Wrap\" hidden><label style=\"margin-top:8px\">Second time</label><div class=\"cpk\" data-p=\"bk2\" data-sec=\"1\" data-perch=\"💾\"></div><div class=\"clk\"><select id=\"bk2H\" aria-label=\"Second time hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"bk2M\" aria-label=\"Second time minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><b>:</b><select id=\"bk2S\" aria-label=\"Second time second\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"bk2AP\" aria-label=\"Second time AM or PM\"><option>AM</option><option>PM</option></select></div></div><p class=\"meta\" id=\"bkLbl\" style=\"margin:6px 0 0\"></p><p class=\"meta\" id=\"bkLast\" style=\"margin:6px 0 0\"></p><p class=\"meta\" style=\"margin:6px 0 0\">For example: every 1 day at 6:00 PM. The backup runs while the app is open. If the app was closed at that time, it runs the next time you open it. With the folder above chosen, the file goes into it and replaces the same-day file.</p><button type=\"button\" class=\"btn alt\" id=\"bkNow\" style=\"margin-top:10px\">💾 Back up now</button> <button type=\"button\" class=\"btn alt\" id=\"bkRestore\" style=\"margin-top:10px\">🔄 Restore time</button><p class=\"meta\" style=\"margin:8px 0 0\"><b>Restore time</b> starts the schedule again from now. The next backup happens at the next time set on the clock (or clocks), even if a backup already ran today or the every-N-days wait is not over. Change the time first, then press it.</p><p class=\"meta\" id=\"bkWhere\" style=\"margin:8px 0 0\"></p>';
+  var pdSec=document.createElement('div');pdSec.className='sec';pdSec.innerHTML='<h3>🖨️ PDF design</h3><p class=\"meta\" style=\"margin:0 0 10px\">Choose how your PDF reports look. The design you tap is used for All my records, the month reports and the Sanity report.</p><div class=\"pdg\" id=\"pdGrid\"></div><button type=\"button\" class=\"btn alt\" id=\"pdSample\" style=\"margin-top:12px\">📄 Download a sample PDF</button>';pdSec.querySelector('#pdGrid').innerHTML=pdThumbs();
   var funSec=document.createElement('div');funSec.className='sec';funSec.innerHTML='<h3>🎉 Celebrations</h3><label class="chk"><input type="checkbox" id="celChamp"> Celebration when the daily target is completed</label><p class="meta" style="margin:0">A trophy and confetti appear once a day when your spent hours reach the daily target.</p><label for=\"celTitle\" style=\"margin-top:12px\">Celebration title</label><input id=\"celTitle\" maxlength=\"24\" placeholder=\"Target Achieved!\"><label class="chk" style="margin-top:12px"><input type="checkbox" id="celJira"> Animation when a task is saved in Jira</label><p class="meta" style="margin:0">A small burst of sparkles appears when you mark a task as saved in Jira.</p><label class=\"chk\" style=\"margin-top:12px\"><input type=\"checkbox\" id=\"celCurtain\"> Theatre curtains when I log in and log out</label><p class=\"meta\" style=\"margin:0\">Red curtains open when you log in and close when you log out.</p><button type=\"button\" class=\"btn alt\" id=\"curtainTest\" style=\"margin-top:10px\">🎭 Preview the curtains</button>';
   var birdSec=document.createElement('div');birdSec.className='sec';birdSec.innerHTML='<h3>🐦 Daily birds</h3><label class=\"chk\"><input type=\"checkbox\" id=\"birdOn\"> Let birds fly across the screen every day</label><label style=\"margin-top:4px\">Set the time</label><div class=\"cpk\" data-p=\"bird\" data-perch=\"🐦\"></div><div class=\"clk\"><select id=\"birdH\" aria-label=\"Hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"birdM\" aria-label=\"Minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"birdAP\" aria-label=\"AM or PM\"><option>AM</option><option>PM</option></select></div><p class=\"meta\" id=\"birdLbl\" style=\"margin:6px 0 0\"></p><label for=\"birdN\" style=\"margin-top:12px\">How many birds</label><input type=\"number\" id=\"birdN\" min=\"1\" max=\"50\" value=\"8\"><p class=\"meta\" style=\"margin:6px 0 0\">The birds fly for 1 minute while the app is open. Tap ✕ on the message to send them away. If the app is opened within 30 minutes after this time, they still fly.</p><button type=\"button\" class=\"btn alt\" data-a=\"birdtest\" style=\"margin-top:10px\">▶ Preview the birds</button>';
   var defs=[
@@ -1754,6 +1838,7 @@ body.hide-notes #list .l3{display:none}
    {k:'bird',i:'🐦',t:'Daily birds',d:'Choose when the birds fly each day',s:birdSec},
    {k:'menu',i:'🧭',t:'Left menu',d:'Choose how the menu groups open and close',s:menuSec},
    {k:'folder',i:'📁',t:'Download folder & schedule',d:'Folder, days and time for backups',s:fsSec},
+   {k:'pdfd',i:'🖨️',t:'PDF design',d:'Choose how your PDF reports look',s:pdSec},
    {k:'theme',i:'🎨',t:'Theme',d:'Switch between light and dark',s:sec(S,'Theme')},
    {k:'quick',i:'⚡',t:'Quick tools',d:'Month reports and backup files',s:$('tmx')},
    {k:'dspec',i:'🎯',t:'Delete specific data',s:sec(D,'Delete specific data'),del:1},
@@ -1771,10 +1856,10 @@ body.hide-notes #list .l3{display:none}
    function grp(key,title){var g=document.createElement('div');g.className='sgl';g.dataset.g=key;g.textContent=title;nav.appendChild(g)}
    function by(k){return defs.filter(function(d){return d.k===k})[0]}
    function put(k){var d=by(k);if(d)item({i:d.i,t:d.t,w:d.k,sub:1})}
-   grp('g_rep','📊 Reports & backup');item({i:'📄',t:'All my records',a:'records',sub:1});['range','backup','folder'].forEach(put);
+   grp('g_rep','📊 Reports & backup');item({i:'📄',t:'All my records',a:'records',sub:1});['range','backup','folder','pdfd'].forEach(put);
    grp('g_feat','🧩 Features');['jira','sanity','celebrate','bird'].forEach(put);
    grp('g_look','🎨 Look & menu');['theme','menu'].forEach(put);
-   var known=['range','backup','folder','jira','sanity','celebrate','bird','theme','menu','dspec','dall','quick'];
+   var known=['range','backup','folder','pdfd','jira','sanity','celebrate','bird','theme','menu','dspec','dall','quick'];
    defs.filter(function(d){return known.indexOf(d.k)<0}).forEach(function(d){put(d.k)});   /* any future setting lands here */
    grp('del','🧹 Delete records');['dspec','dall'].forEach(put);
    /* Quick tools belongs with the other tools */
@@ -2297,17 +2382,28 @@ dialog.snd::backdrop{background:rgba(8,6,24,.62)}
  function listed(){ensure();return srt(U().envs.slice())}
  function used(){var s={},o=[];listed().concat(SN().map(function(e){return e.env})).forEach(function(n){var k=n.toLowerCase();if(!s[k]){s[k]=1;o.push(n)}});return srt(o)}
  var F=$('fdlg'),sec=document.createElement('div');sec.className='envsec';
- sec.innerHTML='<h3>Environments</h3><p class="ro">Names for the Sanity calendar. This list is separate from Sprint ID, Task ID and Iteration.</p><div class="envrow"><input id="envn" maxlength="40" placeholder="e.g. DEV, QA, UAT" aria-label="Environment name" autocomplete="off"><button type="button" class="btn" data-a="envadd">Add environment</button></div><p class="err" id="enverr" role="alert"></p><div class="envl" id="envl"></div>';
+ sec.innerHTML='<h3>Environments</h3><p class="ro">Names for the Sanity calendar. This list is separate from Sprint ID, Task ID and Iteration.</p><div class="envrow"><input id="envn" maxlength="40" placeholder="e.g. DEV, QA, UAT" aria-label="Environment name" autocomplete="off"><button type="button" class="btn" data-a="envadd">Add environment</button></div><p class="err" id="enverr" role="alert"></p><p class="ro" id="envedhint" hidden></p><div class="envl" id="envl"></div>';
  var cl=F.querySelector('button[data-a="close"]:last-of-type')||F.lastElementChild;F.insertBefore(sec,cl);
- var envOpen=false;
- function renderEnv(){var l=listed(),ch=l.length?l.map(function(n){return '<span class="envchip">'+esc(n)+'<button type="button" data-a="envrm" data-n="'+esc(n)+'" aria-label="Remove '+esc(n)+'">×</button></span>'}).join(''):'<span class="ro">No environments yet.</span>';
+ var envOpen=false,envEdit=null;
+ function renderEnv(){var l=listed(),ch=l.length?l.map(function(n){return '<span class="envchip'+(envEdit&&envEdit.toLowerCase()===n.toLowerCase()?' ed':'')+'">'+esc(n)+'<button type="button" data-a="enved" data-n="'+esc(n)+'" aria-label="Edit '+esc(n)+'" title="Edit">✎</button><button type="button" data-a="envrm" data-n="'+esc(n)+'" aria-label="Remove '+esc(n)+'" title="Remove">×</button></span>'}).join(''):'<span class="ro">No environments yet.</span>';
   $('envl').innerHTML='<button type="button" class="envdd" id="envdd" aria-haspopup="true" aria-expanded="'+envOpen+'"><span>Added environments ('+l.length+')</span><i aria-hidden="true">▾</i></button><div class="envpn" id="envpn"'+(envOpen?'':' hidden')+'>'+ch+'</div>'}
  $('envl').addEventListener('click',function(e){if(e.target.closest('#envdd')){envOpen=!envOpen;renderEnv()}});
- new MutationObserver(function(){if(F.open){$('enverr').textContent='';envOpen=false;renderEnv()}}).observe(F,{attributes:true,attributeFilter:['open']});
+ new MutationObserver(function(){if(F.open){$('enverr').textContent='';envOpen=false;envReset();renderEnv()}}).observe(F,{attributes:true,attributeFilter:['open']});
+ var eAdd=sec.querySelector('[data-a="envadd"]'),eTm;
+ function envReset(){envEdit=null;clearTimeout(eTm);$('envn').value='';$('envedhint').hidden=true;eAdd.textContent='Add environment'}
+ function envStart(n){envEdit=n;clearTimeout(eTm);$('enverr').textContent='';$('envn').value=n;eAdd.textContent='Save changes';
+  var hn=$('envedhint');hn.innerHTML='Editing <b></b>. Change the name, then press Save changes. <button type="button" class="envcx" data-a="envcancel">Cancel</button>';hn.querySelector('b').textContent=n;hn.hidden=false;
+  envOpen=true;renderEnv();try{$('envn').scrollIntoView({block:'center'})}catch(e){}$('envn').focus();$('envn').select()}
  function envAdd(){var n=$('envn').value.trim(),er=$('enverr');if(!n){er.textContent='Enter an environment name.';return}
+  if(envEdit){var old=envEdit;
+   if(n.toLowerCase()!==old.toLowerCase()&&listed().some(function(x){return x.toLowerCase()===n.toLowerCase()})){er.textContent=n+' is already in the list.';return}
+   U().envs=U().envs.map(function(x){return x.toLowerCase()===old.toLowerCase()?n:x});
+   var c=0;SN().forEach(function(e){if(e.env.toLowerCase()===old.toLowerCase()){e.env=n;c++}});save();
+   envReset();er.textContent='';renderEnv();try{render()}catch(e){}
+   var hn=$('envedhint');hn.textContent='\u2713 Renamed to "'+n+'"'+(c?' ('+c+' calendar entr'+(c===1?'y':'ies')+' updated)':'')+'.';hn.hidden=false;eTm=setTimeout(function(){hn.hidden=true},3500);return}
   if(listed().some(function(x){return x.toLowerCase()===n.toLowerCase()})){er.textContent=n+' is already in the list.';return}
   U().envs.push(n);save();$('envn').value='';er.textContent='';renderEnv();$('envn').focus()}
- function envRm(n){var c=SN().filter(function(e){return e.env.toLowerCase()===n.toLowerCase()}).length;
+ function envRm(n){if(envEdit&&envEdit.toLowerCase()===n.toLowerCase())envReset();var c=SN().filter(function(e){return e.env.toLowerCase()===n.toLowerCase()}).length;
   if(!confirm('Remove "'+n+'" from the list?'+(c?'\n\nIts '+c+' calendar entr'+(c===1?'y':'ies')+' will stay on the calendar.':'')))return;
   U().envs=U().envs.filter(function(x){return x.toLowerCase()!==n.toLowerCase()});save();renderEnv()}
  $('envn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();envAdd()}});
@@ -2352,36 +2448,56 @@ dialog.snd::backdrop{background:rgba(8,6,24,.62)}
   [].forEach.call(X.querySelectorAll('input[name=sdf]'),function(r){r.checked=r.value===fmt});X.showModal()}
  /* ----- PDF: "Sanity report" design (blue bar, status pills) ----- */
  function sanityPdf(groups,count){
-  var W=595,H=842,L=48,R=W-48,CW=R-L,BOT=64,pages=[],c='',y=0;
+  var W=595,H=842,L=48,R=W-48,CW=R-L,BOT=64,pages=[],c='',y=0,D=PDFD();
   function hex(h){return [0,2,4].map(function(i){return (parseInt(h.substr(i,2),16)/255).toFixed(3)}).join(' ')}
   function pe(s){return String(s).replace(/[^\x20-\xFF]/g,'?').replace(/[\\()]/g,'\\$&')}
   function tw(s,sz){var n=0;for(var i=0;i<s.length;i++){var ch=s.charAt(i);n+=/[ijl.,:'|!]/.test(ch)?.28:/[ftIr]/.test(ch)?.36:/[mwMW]/.test(ch)?.88:/[A-Z]/.test(ch)?.7:ch===' '?.28:.58}return n*sz}
   function rect(x,yy,w,h,fill){c+=hex(fill)+' rg '+x+' '+(H-yy-h)+' '+w+' '+h+' re f\n'}
   function line(x1,y1,x2,y2,col,lw){c+=hex(col)+' RG '+(lw||0.8)+' w '+x1+' '+(H-y1)+' m '+x2+' '+(H-y2)+' l S\n'}
   function rr(x,yy,w,h,r,fill){var X=x,Y=H-yy-h,k=0.5523*r;c+=hex(fill)+' rg '+(X+r)+' '+Y+' m '+(X+w-r)+' '+Y+' l '+(X+w-r+k)+' '+Y+' '+(X+w)+' '+(Y+r-k)+' '+(X+w)+' '+(Y+r)+' c '+(X+w)+' '+(Y+h-r)+' l '+(X+w)+' '+(Y+h-r+k)+' '+(X+w-r+k)+' '+(Y+h)+' '+(X+w-r)+' '+(Y+h)+' c '+(X+r)+' '+(Y+h)+' l '+(X+r-k)+' '+(Y+h)+' '+X+' '+(Y+h-r+k)+' '+X+' '+(Y+h-r)+' c '+X+' '+(Y+r)+' l '+X+' '+(Y+r-k)+' '+(X+r-k)+' '+Y+' '+(X+r)+' '+Y+' c h f\n'}
-  function text(x,yy,s,f,sz,col,tc){c+='BT /'+f+' '+sz+' Tf '+hex(col)+' rg '+(tc||0)+' Tc '+x+' '+(H-yy)+' Td ('+pe(s)+') Tj ET\n'}
-  function page(){if(c)pages.push(c);c=hex('14284b')+' rg 0 '+(H-8)+' '+W+' 8 re f\n';y=40}
+  function text(x,yy,s,f,sz,col,tc){if(D.ff==='serif')f={F1:'F3',F2:'F4'}[f]||f;c+='BT /'+f+' '+sz+' Tf '+hex(col)+' rg '+(tc||0)+' Tc '+x+' '+(H-yy)+' Td ('+pe(s)+') Tj ET\n'}
+  function page(){if(c)pages.push(c);var tb=D.hdr==='top'?9:4;c=hex(D.acc)+' rg 0 '+(H-tb)+' '+W+' '+tb+' re f\n';y=40}
   function dmyl(d){return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
-  var PILL={done:['e6f4ec','1f7a46','Completed'],prog:['fdf1dc','a8620a','In progress'],pend:['e4edfc','2b5fb8','Pending'],fail:['fde8e8','b42323','Failed']},ROW=34,STX=L+Math.round(CW*0.48);
-  function th(){rect(L,y,CW,26,'1f3a68');text(L+12,y+17,'DATE','F2',8.5,'ffffff',0.8);text(STX,y+17,'STATUS','F2',8.5,'ffffff',0.8);y+=26}
-  function head(env,cont){rect(L,y,CW,28,'e9eef7');rect(L,y,4,28,'14284b');text(L+16,y+18,'Environment: '+env+(cont?' (continued)':''),'F2',12.5,'14284b');y+=28}
+  var PILL={done:['e6f4ec','1f7a46','Completed'],prog:['fdf1dc','a8620a','In progress'],pend:['e4edfc','2b5fb8','Pending'],fail:['fde8e8','b42323','Failed']},ROW=Math.round(34*((D.cfs||8)/8)),STX=L+Math.round(CW*0.48);
+  function rrs(x,yy,w,h,r,col){var X=x,Y=H-yy-h,k=0.5523*r;c+=hex(col)+' RG 0.9 w '+(X+r)+' '+Y+' m '+(X+w-r)+' '+Y+' l '+(X+w-r+k)+' '+Y+' '+(X+w)+' '+(Y+r-k)+' '+(X+w)+' '+(Y+r)+' c '+(X+w)+' '+(Y+h-r)+' l '+(X+w)+' '+(Y+h-r+k)+' '+(X+w-r+k)+' '+(Y+h)+' '+(X+w-r)+' '+(Y+h)+' c '+(X+r)+' '+(Y+h)+' l '+(X+r-k)+' '+(Y+h)+' '+X+' '+(Y+h-r+k)+' '+X+' '+(Y+h-r)+' c '+X+' '+(Y+r)+' l '+X+' '+(Y+r-k)+' '+(X+r-k)+' '+Y+' '+(X+r)+' '+Y+' c h S\n'}
+  function lined(x1,y1,x2,y2,col){c+=hex(col)+' RG 0.8 w [1 2] 0 d '+x1+' '+(H-y1)+' m '+x2+' '+(H-y2)+' l S [] 0 d\n'}
+  function th(){var lw=D.thW||1.2,gg=D.tbl==='grid';
+   if(D.th==='line'||D.th==='dbl'){rect(L,y,CW,lw,D.thLine||D.ink);rect(L,y+26-lw,CW,lw,D.thLine||D.ink);if(D.th==='dbl')rect(L,y+29,CW,0.6,D.thLine||D.ink)}
+   else{if(D.thBg)rect(L,y,CW,26,D.thBg);rect(L,y+26-lw,CW,lw,D.thLine||D.ink)}
+   text(L+12,y+17,'DATE','F2',8.5,D.thInk,0.8);text(STX,y+17,'STATUS','F2',8.5,D.thInk,0.8);
+   if(D.grid||gg)line(STX-10,y,STX-10,y+26,D.line,0.8);if(gg){line(L,y,L,y+26,D.line,0.8);line(R,y,R,y+26,D.line,0.8)}y+=26+(D.th==='dbl'?3:0)}
+  function head(env,cont){var tx='Environment: '+env+(cont?' (continued)':''),sh=D.sec||'bar';
+   if(sh==='rule'){text(L,y+19,tx,'F2',12.5,D.ink);line(L+Math.round(tw(tx,12.5)*1.08)+10,y+15,R,y+15,D.line,0.8)}
+   else if(sh==='tab'){var w0=Math.round(tw(tx,11.5)*1.1+24);rect(L,y+2,w0,24,D.acc);text(L+12,y+19,tx,'F2',11.5,'ffffff')}
+   else if(sh==='caps'){var t0=tx.toUpperCase();text(L,y+18,t0,'F2',10,D.acc,1.2);line(L+Math.round(tw(t0,10)*1.12+t0.length*1.2)+10,y+14,R,y+14,D.line,0.8)}
+   else{rect(L,y,CW,28,D.thBg||'f4f4f5');rect(L,y,D.hdr==='leftbar'&&D.bar?D.bar:4,28,D.acc);text(L+16,y+18,tx,'F2',12.5,D.ink)}
+   y+=28}
   page();
-  rect(0,0,W,104,'14284b');rect(0,104,W,3,'2f67e8');text(L,50,'Sanity report','F2',26,'ffffff');y=104+34;
-  text(L,74,'Activity overview \xB7 '+dmyl(snToday()),'F1',11,'c9d6ee');
+  var ttl='Sanity report',sb='Activity overview \xB7 '+dmyl(snToday());
+  if(D.hdr==='band'){rect(L,26,CW,64,D.band||D.thBg);rect(L,26,8,64,D.acc);text(L+24,56,ttl,'F2',26,D.ink);text(L+24,78,sb,'F1',11,D.sub);y=90+34}
+  else if(D.hdr==='split'){text(L,56,ttl,'F2',26,D.ink);text(Math.round(R-tw(sb,11)),56,sb,'F1',11,D.sub);rect(L,70,CW,3,D.acc);y=70+34}
+  else if(D.hdr==='corner'){rect(L,30,44,44,D.acc);text(L+13,62,'S','F2',26,'ffffff');text(L+60,54,ttl,'F2',26,D.ink);text(L+60,76,sb,'F1',11,D.sub);rect(L,86,CW,D.rule||1.2,D.acc);y=86+34}
+  else if(D.hdr==='leftbar'){rect(L,34,D.bar||5,62,D.acc);text(L+16,56,ttl,'F2',26,D.ink);text(L+16,78,sb,'F1',11,D.sub);y=92+34}
+  else if(D.hdr==='center'){text(Math.round((W-tw(ttl,26)*1.08)/2),56,ttl,'F2',26,D.ink);text(Math.round((W-tw(sb,11))/2),78,sb,'F1',11,D.sub);rect(L,90,R-L,1.6,D.acc);rect(L,94,R-L,0.6,D.acc);y=94+34}
+  else if(D.hdr==='boxed'){line(L,28,R,28,D.acc,1.3);line(L,98,R,98,D.acc,1.3);line(L,28,L,98,D.acc,1.3);line(R,28,R,98,D.acc,1.3);text(L+18,62,ttl,'F2',26,D.ink);text(L+18,84,sb,'F1',11,D.sub);y=98+34}
+  else{text(L,56,ttl,'F2',26,D.ink);text(L,78,sb,'F1',11,D.sub);if(D.hdr==='underline')rect(L,92,R-L,D.rule||2.5,D.acc);else if(D.rule>0)rect(L,92,R-L,D.rule,D.ink);y=92+34}
   groups.forEach(function(g,gi){
    if(y+30+28+ROW>H-BOT)page();
    head(g.env,false);th();
    g.list.forEach(function(e,ei){
-    if(y+ROW>H-BOT){page();head(g.env,true);th()}if(ei%2)rect(L,y,CW,ROW,'f4f6fa');
+    var cd=D.tbl==='cards';if(y+ROW>H-BOT){page();head(g.env,true);th()}if(ei%2&&D.zeb){if(cd)rr(L,y+3,CW,ROW-6,6,D.zeb);else rect(L,y,CW,ROW,D.zeb)}
     var k=snKey(e.status),P=PILL[k],tx=P[2],pw=Math.round(tw(tx,9)+26);
-    text(L+12,y+21,dmyl(e.date),'F1',10.5,'1f2933');
-    rr(STX,y+7,pw,20,10,P[0]);text(STX+Math.round((pw-tw(tx,9))/2),y+20.5,tx,'F2',9,P[1]);
-    line(L,y+ROW,R,y+ROW,'d9dfe9',0.8);y+=ROW});
+    text(L+12,y+ROW/2+4,dmyl(e.date),'F1',10.5*((D.cfs||8)/8),'1f2933');
+    var py=(ROW-20)/2;rr(STX,y+py,pw,20,10,P[0]);text(STX+Math.round((pw-tw(tx,9))/2),y+py+13.5,tx,'F2',9,P[1]);
+    if(D.grid||D.tbl==='grid')line(STX-10,y,STX-10,y+ROW,D.line,0.8);if(D.tbl==='grid'){line(L,y,L,y+ROW,D.line,0.8);line(R,y,R,y+ROW,D.line,0.8)}
+    if(cd)rrs(L,y+3,CW,ROW-6,6,D.line);else if(D.tbl==='dots')lined(L,y+ROW,R,y+ROW,D.line);else line(L,y+ROW,R,y+ROW,D.line,0.8);y+=ROW});
    y+=26});
   pages.push(c);
-  pages=pages.map(function(p,i){var t='Page '+(i+1)+' of '+pages.length;return p+hex('c3cbd9')+' RG 0.8 w '+L+' 46 m '+R+' 46 l S\n'+hex('6b7280')+' rg BT /F1 8 Tf '+L+' 30 Td (Sanity report) Tj ET\nBT /F1 8 Tf '+(R-tw(t,8))+' 30 Td ('+t+') Tj ET\n'});
-  var objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
-  pages.forEach(function(p,i){objs.push('<< /Length '+p.length+' >>\nstream\n'+p+'endstream');objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(5+2*i)+' 0 R >>');kids.push((6+2*i)+' 0 R')});
+  pages=pages.map(function(p,i){var t='Page '+(i+1)+' of '+pages.length,f1=D.ff==='serif'?'F3':'F1';
+   if(D.ft==='center')return p+hex('6b7280')+' rg BT /'+f1+' 8 Tf '+Math.round((W-tw(t,8))/2)+' 30 Td ('+t+') Tj ET\n';
+   return p+hex(D.line)+' RG 0.8 w '+L+' 46 m '+R+' 46 l S\n'+hex('6b7280')+' rg BT /'+f1+' 8 Tf '+L+' 30 Td (Sanity report) Tj ET\nBT /'+f1+' 8 Tf '+(R-tw(t,8))+' 30 Td ('+t+') Tj ET\n'});
+  var objs=['<< /Type /Catalog /Pages 2 0 R >>',null,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>'],kids=[];
+  pages.forEach(function(p,i){objs.push('<< /Length '+p.length+' >>\nstream\n'+p+'endstream');objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents '+(7+2*i)+' 0 R >>');kids.push((8+2*i)+' 0 R')});
   objs[1]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';
   var out='%PDF-1.4\n',off=[];objs.forEach(function(o,i){off.push(out.length);out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
   var xr=out.length;out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+off.map(function(o){return String(o).padStart(10,'0')+' 00000 n \n'}).join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF';
@@ -2416,6 +2532,7 @@ dialog.snd::backdrop{background:rgba(8,6,24,.62)}
   if(cell){selectDate(cell.dataset.d);return}
   var b=t.closest&&t.closest('[data-a^="sn"],[data-a^="env"],[data-a="sontoggle"],[data-a="tmtoggle"]');if(!b)return;var a=b.dataset.a;
   if(a==='envadd'){envAdd();return}if(a==='envrm'){envRm(b.dataset.n);return}
+  if(a==='enved'){envStart(b.dataset.n);return}if(a==='envcancel'){envReset();$('enverr').textContent='';renderEnv();return}
   if(a==='sontoggle'){U().sanityOn=b.checked;save();render();return}
   if(a==='tmtoggle'){U().teamsOn=b.checked;save();render();return}
   if(a==='snprev'||a==='snnext'){var d=new Date(SNC.y,SNC.m+(a==='snnext'?1:-1),1);SNC={y:d.getFullYear(),m:d.getMonth()};render()}
@@ -3264,30 +3381,50 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
  var fsOn=function(){return LS.get('tm_fson')==='1'&&!!LS.get('tm_fsname')&&can()};
  var clean=function(n){return String(n).replace(/[\\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,150)};
  function dlTitle(k){return k==='auto'?'Automatic backup done':k==='backup'?'Backup downloaded':'Download started'}
+ var pref=function(){var v=LS.get('tm_fsex');return v==='replace'||v==='new'||v==='ask'?v:'ask'};
+ function stamp(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+ function copyName(n){var i=n.lastIndexOf('.');return i>0?n.slice(0,i)+'-'+stamp()+n.slice(i):n+'-'+stamp()}
+ function askReplace(name){return new Promise(function(res){
+  var d=document.createElement('dialog');d.className='askrp';
+  d.innerHTML='<div class="dh"><h2>File already exists</h2></div><p class="arp"></p><p class="meta">Update replaces the old file with this new one. Download keeps the old file and saves a new copy next to it.</p><div class="arb"><button type="button" class="btn" data-r="replace">\uD83D\uDD04 Update (replace the file)</button><button type="button" class="btn alt" data-r="new">\u2B07\uFE0F Download (save as a new file)</button><button type="button" class="btn alt" data-r="cancel">Cancel</button></div>';
+  d.querySelector('.arp').textContent='"'+name+'" is already in the folder "'+(LS.get('tm_fsname')||'')+'".';
+  var done=function(v){try{d.close()}catch(e){}if(d.parentNode)d.parentNode.removeChild(d);res(v==='cancel'?null:v)};
+  d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-r]');if(b)done(b.dataset.r)});
+  d.addEventListener('cancel',function(e){e.preventDefault();done('cancel')});
+  document.body.appendChild(d);d.showModal()})}
  async function writeFile(name,blob,kind){
   var dir=await getDir();if(!dir)return false;
   var p=dir.queryPermission?await dir.queryPermission({mode:'readwrite'}):'granted';
   if(p!=='granted'&&dir.requestPermission)p=await dir.requestPermission({mode:'readwrite'});
   if(p!=='granted'){say('Folder access was not allowed, so the file was downloaded normally.');return false}
-  var fh=await dir.getFileHandle(clean(name),{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();
-  if(window.showDl)showDl(kind==='auto'?'Automatic backup saved in your folder':kind==='backup'?'Backup saved in your folder':'Saved in your folder',clean(name)+'  \u00B7  folder "'+(LS.get('tm_fsname')||'')+'" (a file with the same name is replaced)');else say('Saved in "'+(LS.get('tm_fsname')||'your folder')+'": '+clean(name));return true}
+  var fname=clean(name),exists=false,how='created';try{await dir.getFileHandle(fname);exists=true}catch(e){}
+  if(exists){var m=pref();if(m==='ask'&&kind==='auto')m='replace';   /* an automatic backup cannot ask, so it updates the file */
+   if(m==='ask')m=await askReplace(fname);
+   if(!m){if(window.showDl)showDl('Nothing was saved','You cancelled. The file in the folder was not changed.');return 'cancel'}
+   if(m==='new'){fname=copyName(fname);how='copy'}else how='updated'}
+  var fh=await dir.getFileHandle(fname,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();
+  var bk=kind==='auto'||kind==='backup',pre=kind==='auto'?'Automatic backup':'Backup',fl=LS.get('tm_fsname')||'';
+  var title=how==='updated'?(bk?pre+' updated in your folder':'Updated in your folder'):how==='copy'?(bk?pre+' saved as a new file':'Saved as a new file'):(kind==='auto'?'Automatic backup saved in your folder':kind==='backup'?'Backup saved in your folder':'Saved in your folder');
+  var sub=fname+'  \u00B7  folder "'+fl+'"'+(how==='updated'?' (the old file was replaced)':how==='copy'?' (the old file was kept)':'');
+  if(window.showDl)showDl(title,sub);else say(title+': '+fname);return true}
  /* every file the app downloads goes through here */
  var orig=HTMLAnchorElement.prototype.click;
  HTMLAnchorElement.prototype.click=function(){
   var a=this;
   if(a.download&&/^blob:/.test(a.href)&&!a.__tmfs&&fsOn()){
    var url=a.href,name=a.download,kind=window.__dlKind;window.__dlKind=null;
-   fetch(url).then(function(r){return r.blob()}).then(function(b){return writeFile(name,b,kind)}).then(function(ok){if(!ok){a.__tmfs=1;orig.call(a);if(window.showDl)showDl(dlTitle(kind),name+'  \u00B7  check your Downloads folder (Ctrl+J)')}}).catch(function(){a.__tmfs=1;orig.call(a);if(window.showDl)showDl(dlTitle(kind),name+'  \u00B7  check your Downloads folder (Ctrl+J)')});
+   fetch(url).then(function(r){return r.blob()}).then(function(b){return writeFile(name,b,kind)}).then(function(ok){if(ok===false){a.__tmfs=1;orig.call(a);if(window.showDl)showDl(dlTitle(kind),name+'  \u00B7  check your Downloads folder (Ctrl+J)')}}).catch(function(){a.__tmfs=1;orig.call(a);if(window.showDl)showDl(dlTitle(kind),name+'  \u00B7  check your Downloads folder (Ctrl+J)')});
    return}
   var k2=window.__dlKind;window.__dlKind=null;var r=orig.apply(this,arguments);if(a.download&&/^blob:/.test(a.href)&&window.showDl)showDl(dlTitle(k2),a.download+'  \u00B7  check your Downloads folder (Ctrl+J)');return r};
  /* settings */
  function sync(){if(!$('fsOn'))return;var n=LS.get('tm_fsname');
-  var wh=$('bkWhere');if(wh){var on=LS.get('tm_fson')==='1'&&!!n&&can();wh.textContent=on?'\uD83D\uDCC1 Back up now saves into: '+n+' (a file with the same name is replaced).':n?'A folder is chosen, but the switch at the top is off. Turn it on so backups go to \uD83D\uDCC1 '+n+'.':'No folder chosen above, so backups go to your Downloads folder.'}
+  if($('fsEx'))$('fsEx').value=pref();
+  var wh=$('bkWhere');if(wh){var on=LS.get('tm_fson')==='1'&&!!n&&can(),px=pref();wh.textContent=on?'\uD83D\uDCC1 Back up now saves into: '+n+(px==='ask'?' (if the file already exists, you are asked: update or download).':px==='new'?' (an existing file is kept and a new copy is saved).':' (an existing file with the same name is updated).'):n?'A folder is chosen, but the switch at the top is off. Turn it on so backups go to \uD83D\uDCC1 '+n+'.':'No folder chosen above, so backups go to your Downloads folder.'}
  $('fsOn').checked=LS.get('tm_fson')==='1'&&!!n;$('fsOn').disabled=false;
   $('fsName').textContent=!can()?'This browser cannot save into a folder. Files will download normally. (Chrome or Edge can do it.)':n?'\uD83D\uDCC1 Folder: '+n:'No folder chosen yet.';
   $('fsPick').textContent=n?'\uD83D\uDCC1 Change folder':'\uD83D\uDCC1 Choose folder';$('fsClear').hidden=!n;$('fsTest').hidden=!n}
  var _fs=window.funSync;window.funSync=function(){if(_fs)_fs();sync()};
- document.addEventListener('change',function(e){if(e.target.id!=='fsOn')return;
+ document.addEventListener('change',function(e){if(e.target.id==='fsEx'){LS.set('tm_fsex',e.target.value);sync();return}if(e.target.id!=='fsOn')return;
   if(e.target.checked&&!LS.get('tm_fsname')){e.target.checked=false;if(!can()){say('This browser cannot save into a folder. Use Chrome or Edge.');return}$('fsPick').click();return}   /* no folder yet: ticking the box opens the folder picker */
   LS.set('tm_fson',e.target.checked?'1':'0');sync()});
  document.addEventListener('click',function(e){
@@ -3470,4 +3607,47 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
  document.addEventListener('change',function(e){var id=e.target&&e.target.id;if(id&&/^(bk|bk2|bird)(H|M|S|AP)$/.test(id))pk.forEach(function(h){h._paint()})});
 })();
 </script>
+<style>
+/* PDF design picker */
+.pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pdc{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+.pdc:hover{border-color:var(--mute)}.pdc.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.pdm{display:block;background:#fff;color:#111;border-radius:6px;overflow:hidden;font:600 7px/1.25 sans-serif;padding-bottom:6px}
+.pdtop{display:block}.pdhd{display:flex;gap:5px;padding:5px 7px 4px}.pdb{flex:none;border-radius:1px}
+.pdhd b{font-size:9px}.pdhd small{display:block;color:#888;font-size:6px;font-weight:500}
+.pdr{display:block;margin:0 7px 5px}.pdtb{margin:0 7px}
+.pdth,.pdrw{display:grid;grid-template-columns:.6fr 1.2fr 1fr;padding:2px 3px;font-size:6px}.pdth{font-weight:800}
+.pdn{font-size:.78rem;font-weight:700;text-align:center}
+.pdgh{grid-column:1/-1;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:.8rem;font-weight:800;color:var(--mute)}
+.pdsc{display:flex;align-items:center;gap:4px;margin:0 7px 3px;font-size:6px}.pdsc i{flex:1;height:1px}
+.pdm,.pdm *{animation:none!important}   /* the app's click colour flash must not recolour the previews */
+</style>
+<script>
+/* PDF design picker: choose a design, see which one is on, download a sample */
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var has=function(){return typeof me!=='undefined'&&me&&DB.users[me]};
+ function mark(){var cur=(has()&&U().pdfDesign)||'corp';[].forEach.call(document.querySelectorAll('.pdc'),function(b){b.classList.toggle('on',b.dataset.pd===cur)})}
+ var _f=window.funSync;window.funSync=function(){if(_f)_f();mark()};
+ document.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('.pdc');if(c&&has()){U().pdfDesign=c.dataset.pd;save();mark();return}
+  var s=e.target.closest&&e.target.closest('#pdSample');if(!s||!has())return;e.stopPropagation();e.preventDefault();
+  var d=PDFD(),dm=dmy(iso(new Date())),PC=[0.1,0.4,0.95];
+  var secs=[{head:'Tasks',cols:[['#',0],['Date',0],['Defect ID',0],['Description',300],['Hours',0],['Spent that day',0]],rows:[[1,'26/11/2026','1234','Login page error after timeout','4 h','-'],[2,'26/11/2026','1301','Report export is slow','5 h',{t:'9 h',c:PC}],[3,'27/11/2026','1344','Wrong total on the summary screen','9 h',{t:'9 h',c:PC}]]},
+   {head:'Attendance (absent days and holidays)',cols:[['Date',0],['Attendance',0],['Description',1]],rows:[['28/11/2026','Holiday','Public holiday']]}];
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buildPdf('Sample report','Name  |  3 task(s)  |  18 h  |  made on '+dm+'  |  design: '+d.name,secs)],{type:'application/pdf'}));a.download='Sample-'+d.id+'.pdf';a.click()}catch(x){}
+ },true);
+})();
+</script>
+<style>
+.askrp{width:min(92vw,420px)}.askrp .arp{margin:8px 0;font-weight:700;overflow-wrap:anywhere}
+.askrp .arb{display:flex;flex-direction:column;gap:8px;margin-top:14px}.askrp .arb .btn{width:100%}
+</style>
+<style>
+/* environments: edit (rename) */
+#fdlg .envchip.ed{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+#fdlg .envchip button[data-a="enved"]{color:#5eead4;font-size:.9rem}
+#fdlg .envcx{border:0;background:none;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:0 4px;text-decoration:underline}
+#fdlg #envedhint{margin:8px 0 0}
+</style>
 </body></html>
