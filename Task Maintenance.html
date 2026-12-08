@@ -1827,6 +1827,8 @@ body.hide-notes #list .l3{display:none}
   var menuSec=document.createElement('div');menuSec.className='sec';menuSec.innerHTML='<h3>🧭 Left menu</h3><label class=\"chk\"><input type=\"checkbox\" id=\"sbauto\"> Close menu groups automatically</label><label for=\"sbsec\" style=\"margin-top:12px\">Close after (seconds)</label><input type=\"number\" id=\"sbsec\" min=\"3\" max=\"300\" value=\"20\"><p class=\"meta\" style=\"margin:6px 0 0\">A group such as Views or Tools closes this many seconds after you choose an item or move the mouse away. Turn it off to keep groups open until you click their heading.</p>';
   var fsSec=document.createElement('div');fsSec.className='sec';fsSec.innerHTML='<h3>📁 Download folder &amp; schedule</h3><label class=\"chk\"><input type=\"checkbox\" id=\"fsOn\"> Save reports and backups straight into my folder</label><p class=\"meta\" id=\"fsName\" style=\"margin:6px 0 10px\">No folder chosen yet.</p><div class=\"row2\"><button type=\"button\" class=\"btn alt\" id=\"fsPick\">📁 Choose folder</button><button type=\"button\" class=\"btn alt\" id=\"fsTest\" hidden>🧪 Save a test file</button></div><button type=\"button\" class=\"btn alt\" id=\"fsClear\" style=\"margin-top:8px\" hidden>✕ Remove folder</button><label for=\"fsEx\" style=\"margin-top:14px\">If a file with the same name is already in the folder</label><select id=\"fsEx\"><option value=\"ask\">Ask me: update or download</option><option value=\"replace\">Update it (replace the file)</option><option value=\"new\">Download a new copy (keep the old file)</option></select><p class=\"meta\" style=\"margin:6px 0 0\">Update replaces the old file. Download keeps the old file and saves a new one with the time added to its name. An automatic backup cannot ask, so it updates the file.</p><p class=\"meta\" style=\"margin:10px 0 0\">Choose any folder once. Month reports (PDF and CSV), the backup file and the Sanity PDF are saved there instead of the Downloads folder. If a file with the same name is already there, you choose below what happens. Works in Chrome and Edge. The browser may ask you to allow folder access once each time you open the app.</p><div class=\"bkdiv\"><b>⏰ Automatic backup</b></div><label class=\"chk\"><input type=\"checkbox\" id=\"bkOn\"> Back up my data automatically</label><label for=\"bkDays\" style=\"margin-top:12px\">Back up once every (days)</label><input type=\"number\" id=\"bkDays\" min=\"1\" max=\"30\" value=\"1\"><label style=\"margin-top:4px\">Set the time</label><div class=\"cpk\" data-p=\"bk\" data-sec=\"1\" data-perch=\"💾\"></div><div class=\"clk\"><select id=\"bkH\" aria-label=\"Hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"bkM\" aria-label=\"Minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><b>:</b><select id=\"bkS\" aria-label=\"Second\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"bkAP\" aria-label=\"AM or PM\"><option>AM</option><option>PM</option></select></div><label class=\"chk\" style=\"margin-top:12px\"><input type=\"checkbox\" id=\"bk2On\"> Back up twice a day (add a second time)</label><div id=\"bk2Wrap\" hidden><label style=\"margin-top:8px\">Second time</label><div class=\"cpk\" data-p=\"bk2\" data-sec=\"1\" data-perch=\"💾\"></div><div class=\"clk\"><select id=\"bk2H\" aria-label=\"Second time hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"bk2M\" aria-label=\"Second time minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><b>:</b><select id=\"bk2S\" aria-label=\"Second time second\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"bk2AP\" aria-label=\"Second time AM or PM\"><option>AM</option><option>PM</option></select></div></div><p class=\"meta\" id=\"bkLbl\" style=\"margin:6px 0 0\"></p><p class=\"meta\" id=\"bkLast\" style=\"margin:6px 0 0\"></p><p class=\"meta\" style=\"margin:6px 0 0\">For example: every 1 day at 6:00 PM. The backup runs while the app is open. If the app was closed at that time, it runs the next time you open it. With the folder above chosen, the file goes into it and replaces the same-day file.</p><button type=\"button\" class=\"btn alt\" id=\"bkNow\" style=\"margin-top:10px\">💾 Back up now</button> <button type=\"button\" class=\"btn alt\" id=\"bkRestore\" style=\"margin-top:10px\">🔄 Restore time</button><p class=\"meta\" style=\"margin:8px 0 0\"><b>Restore time</b> starts the schedule again from now. The next backup happens at the next time set on the clock (or clocks), even if a backup already ran today or the every-N-days wait is not over. Change the time first, then press it.</p><p class=\"meta\" id=\"bkWhere\" style=\"margin:8px 0 0\"></p>';
   var pdSec=document.createElement('div');pdSec.className='sec';pdSec.innerHTML='<h3>🖨️ PDF design</h3><p class=\"meta\" style=\"margin:0 0 10px\">Choose how your PDF reports look. The design you tap is used for All my records, the month reports and the Sanity report.</p><div class=\"pdg\" id=\"pdGrid\"></div><button type=\"button\" class=\"btn alt\" id=\"pdSample\" style=\"margin-top:12px\">📄 Download a sample PDF</button>';pdSec.querySelector('#pdGrid').innerHTML=pdThumbs();
+  function mkSec(h3,id){var s=document.createElement('div');s.className='sec';s.innerHTML='<h3>'+h3+'</h3><div id="'+id+'"></div>';return s}
+  var tmrSec=mkSec('\u23F1\uFE0F Task timer','tmrBody'),stkSec=mkSec('\uD83D\uDD25 Streaks','stkBody'),tplSec=mkSec('\uD83D\uDD01 Templates','tplBody'),binSec=mkSec('\uD83D\uDDD1\uFE0F Recycle bin','binBody'),fswSec=mkSec('\uD83E\uDDE9 Features on/off','fswBody');
   var funSec=document.createElement('div');funSec.className='sec';funSec.innerHTML='<h3>🎉 Celebrations</h3><label class="chk"><input type="checkbox" id="celChamp"> Celebration when the daily target is completed</label><p class="meta" style="margin:0">A trophy and confetti appear once a day when your spent hours reach the daily target.</p><label for=\"celTitle\" style=\"margin-top:12px\">Celebration title</label><input id=\"celTitle\" maxlength=\"24\" placeholder=\"Target Achieved!\"><label class="chk" style="margin-top:12px"><input type="checkbox" id="celJira"> Animation when a task is saved in Jira</label><p class="meta" style="margin:0">A small burst of sparkles appears when you mark a task as saved in Jira.</p><label class=\"chk\" style=\"margin-top:12px\"><input type=\"checkbox\" id=\"celCurtain\"> Theatre curtains when I log in and log out</label><p class=\"meta\" style=\"margin:0\">Red curtains open when you log in and close when you log out.</p><button type=\"button\" class=\"btn alt\" id=\"curtainTest\" style=\"margin-top:10px\">🎭 Preview the curtains</button>';
   var birdSec=document.createElement('div');birdSec.className='sec';birdSec.innerHTML='<h3>🐦 Daily birds</h3><label class=\"chk\"><input type=\"checkbox\" id=\"birdOn\"> Let birds fly across the screen every day</label><label style=\"margin-top:4px\">Set the time</label><div class=\"cpk\" data-p=\"bird\" data-perch=\"🐦\"></div><div class=\"clk\"><select id=\"birdH\" aria-label=\"Hour\"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select><b>:</b><select id=\"birdM\" aria-label=\"Minute\"><option>00</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option></select><select id=\"birdAP\" aria-label=\"AM or PM\"><option>AM</option><option>PM</option></select></div><p class=\"meta\" id=\"birdLbl\" style=\"margin:6px 0 0\"></p><label for=\"birdN\" style=\"margin-top:12px\">How many birds</label><input type=\"number\" id=\"birdN\" min=\"1\" max=\"50\" value=\"8\"><p class=\"meta\" style=\"margin:6px 0 0\">The birds fly for 1 minute while the app is open. Tap ✕ on the message to send them away. If the app is opened within 30 minutes after this time, they still fly.</p><button type=\"button\" class=\"btn alt\" data-a=\"birdtest\" style=\"margin-top:10px\">▶ Preview the birds</button>';
   var defs=[
@@ -1839,6 +1841,11 @@ body.hide-notes #list .l3{display:none}
    {k:'menu',i:'🧭',t:'Left menu',d:'Choose how the menu groups open and close',s:menuSec},
    {k:'folder',i:'📁',t:'Download folder & schedule',d:'Folder, days and time for backups',s:fsSec},
    {k:'pdfd',i:'🖨️',t:'PDF design',d:'Choose how your PDF reports look',s:pdSec},
+   {k:'timer',i:'\u23F1\uFE0F',t:'Task timer',d:'Time a task and add the hours',s:tmrSec},
+   {k:'streak',i:'\uD83D\uDD25',t:'Streaks & badges',d:'Days in a row you hit the target',s:stkSec},
+   {k:'tpl',i:'\uD83D\uDD01',t:'Templates & recurring',d:'Save tasks and repeat them automatically',s:tplSec},
+   {k:'bin',i:'\uD83D\uDDD1\uFE0F',t:'Recycle bin',d:'Bring back deleted items',s:binSec},
+   {k:'featsw',i:'\uD83E\uDDE9',t:'Features on/off',d:'Turn Streaks, Templates and Timer on or off',s:fswSec},
    {k:'theme',i:'🎨',t:'Theme',d:'Switch between light and dark',s:sec(S,'Theme')},
    {k:'quick',i:'⚡',t:'Quick tools',d:'Month reports and backup files',s:$('tmx')},
    {k:'dspec',i:'🎯',t:'Delete specific data',s:sec(D,'Delete specific data'),del:1},
@@ -1857,14 +1864,14 @@ body.hide-notes #list .l3{display:none}
    function by(k){return defs.filter(function(d){return d.k===k})[0]}
    function put(k){var d=by(k);if(d)item({i:d.i,t:d.t,w:d.k,sub:1})}
    grp('g_rep','📊 Reports & backup');item({i:'📄',t:'All my records',a:'records',sub:1});['range','backup','folder','pdfd'].forEach(put);
-   grp('g_feat','🧩 Features');['jira','sanity','celebrate','bird'].forEach(put);
+   grp('g_feat','🧩 Features');['featsw','jira','sanity','celebrate','bird'].forEach(put);
    grp('g_look','🎨 Look & menu');['theme','menu'].forEach(put);
-   var known=['range','backup','folder','pdfd','jira','sanity','celebrate','bird','theme','menu','dspec','dall','quick'];
+   var known=['range','backup','folder','pdfd','timer','streak','tpl','bin','featsw','jira','sanity','celebrate','bird','theme','menu','dspec','dall','quick'];
    defs.filter(function(d){return known.indexOf(d.k)<0}).forEach(function(d){put(d.k)});   /* any future setting lands here */
    grp('del','🧹 Delete records');['dspec','dall'].forEach(put);
    /* Quick tools belongs with the other tools */
    var th=[].filter.call(sb?sb.querySelectorAll(':scope>h4'):[],function(x){return x.textContent.trim()==='Tools'})[0],tb=th&&th.nextElementSibling,qd=by('quick');
-   if(tb&&qd){var qb=document.createElement('button'),qi=document.createElement('b');qb.type='button';qb.dataset.w='quick';qb.textContent=qd.i+' '+qd.t;tb.appendChild(qb)}
+   ['timer','streak','tpl','bin','quick'].forEach(function(k){var q2=by(k);if(tb&&q2){var qb=document.createElement('button');qb.type='button';qb.dataset.w=k;qb.textContent=q2.i+' '+q2.t;tb.appendChild(qb)}});
    var hd=document.createElement('h4');hd.textContent='Settings';
    var ab=sb&&sb.querySelector('.bar2'),ah=ab&&ab.previousElementSibling;
    if(sb){if(ah){sb.insertBefore(hd,ah);sb.insertBefore(nav,ah)}else{sb.appendChild(hd);sb.appendChild(nav)}}
@@ -3355,15 +3362,16 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
 /* message shown after a file is downloaded or saved (above any open window) */
 (function(){
  var cur=null,tm;
- window.showDl=function(title,sub){
+ window.showDl=function(title,sub,act){
   if(cur){try{cur.hidePopover()}catch(e){}if(cur.parentNode)cur.parentNode.removeChild(cur);cur=null}clearTimeout(tm);
   var d=document.createElement('div');d.className='dlpop';d.setAttribute('role','status');
   d.innerHTML='<div class="dlbox"><span class="dlok" aria-hidden="true">\u2713</span><span class="dlt"><b></b><small></small></span><button type="button" aria-label="Close">\u2715</button></div>';
   d.querySelector('b').textContent=title;d.querySelector('small').textContent=sub||'';
   var end=function(){try{d.hidePopover()}catch(e){}if(d.parentNode)d.parentNode.removeChild(d);if(cur===d)cur=null};
   d.querySelector('button').addEventListener('click',end);
+  if(act){var ab=document.createElement('button');ab.type='button';ab.className='dlact';ab.textContent=act.label;ab.addEventListener('click',function(){end();try{act.fn()}catch(e){}});d.querySelector('.dlbox').insertBefore(ab,d.querySelector('.dlbox>button'))}
   try{d.setAttribute('popover','manual');document.body.appendChild(d);d.showPopover()}catch(e){if(!d.parentNode)document.body.appendChild(d)}
-  cur=d;tm=setTimeout(end,6000)};
+  cur=d;tm=setTimeout(end,act?9000:6000)};
 })();
 </script>
 <script>
@@ -3649,5 +3657,256 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
 #fdlg .envchip button[data-a="enved"]{color:#5eead4;font-size:.9rem}
 #fdlg .envcx{border:0;background:none;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:0 4px;text-decoration:underline}
 #fdlg #envedhint{margin:8px 0 0}
+</style>
+<style>
+/* recycle bin, timer, streaks, templates */
+.dlbox .dlact{flex:none;width:auto;height:auto;border:0;border-radius:10px;padding:7px 14px;background:var(--acc);color:#fff;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.bnbar{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}.bnbar .btn{width:auto;padding:7px 12px;font-size:.8rem}
+.bnr{display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.bni{font-size:1.3rem}.bnt{flex:1;min-width:0;display:flex;flex-direction:column}.bnt b{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bnt small{color:var(--mute);font-size:.74rem}
+.bnr .btn{width:auto;padding:7px 12px;font-size:.8rem}
+.tmrbig{font-size:3rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0;color:var(--ink)}
+.tmrwhat{text-align:center;margin:0 0 10px}
+.tmrp{position:fixed;right:16px;bottom:16px;z-index:60;border:0;border-radius:999px;padding:10px 16px;background:var(--acc);color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer}
+.tmrp.run{animation:tmrpulse 1.6s ease-in-out infinite}
+@keyframes tmrpulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 0 rgba(124,92,255,.5)}50%{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 10px rgba(124,92,255,0)}}
+.stkhero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(251,146,60,.14),rgba(244,63,94,.10))}
+.stkn{font-size:2.6rem;font-weight:800;line-height:1}.stkl{color:var(--mute);font-size:.82rem;margin-top:2px}
+.stkwk{display:flex;gap:6px;margin:12px 0}.stkwk span{flex:1;text-align:center;padding:8px 0;border-radius:10px;border:1px solid var(--line);font-size:.76rem;font-weight:700}
+.stkwk .ok{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.4)}.stkwk .no{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.4)}.stkwk .td{border-color:var(--acc)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.bd{padding:10px 6px;border-radius:12px;border:1px solid var(--line);text-align:center;background:var(--bg)}
+.bd .bi{font-size:1.8rem;filter:grayscale(1);opacity:.4}.bd.on .bi{filter:none;opacity:1}.bd b{display:block;font-size:.78rem;margin-top:4px}.bd small{display:block;color:var(--mute);font-size:.66rem;margin-top:2px}.bd.on{border-color:#fbbf24;background:rgba(251,191,36,.08)}
+.sbstk{margin-left:auto;font-size:.78rem;font-weight:800;color:#fb923c;white-space:nowrap}
+.tplr{padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.tplr b{display:block}.tplr small{color:var(--mute);font-size:.76rem}
+.tplb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.tplb .btn{width:auto;padding:6px 12px;font-size:.8rem}
+.tpwd{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tpwd label{display:inline-flex;align-items:center;gap:4px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:.8rem;cursor:pointer}.tpwd input{width:auto;margin:0}
+.tpfh{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line);font-weight:800}
+</style>
+<script>
+/* Recycle bin, task timer, streaks and badges, templates and recurring tasks */
+(function(){
+ var $=function(i){return document.getElementById(i)};
+ var has=function(){return typeof me!=='undefined'&&me&&DB.users[me]};
+ var say=function(m,s,a){if(window.showDl)showDl(m,s||'',a);else try{toast(m)}catch(e){}};
+ var DAY=864e5,pad=function(n){return String(n).padStart(2,'0')};
+ var today=function(){return iso(new Date())};
+ function ago(t){var m=Math.round((Date.now()-t)/6e4);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+' h ago';var d=Math.round(h/24);return d+' day'+(d>1?'s':'')+' ago'}
+ function newTask(f,date){var t={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),at:Date.now(),date:date,hours:r2(+f.hours),defect:f.defect||'',desc:f.desc||'',sprint:f.sprint||'',taskId:f.taskId||'',iter:f.iter||'',notes:f.notes||'',cop:false,x:{}};if(typeof jiraOn==='function'&&jiraOn())t.jira='pending';return t}
+
+ /* ================= Recycle bin ================= */
+ var snap=null,snapMe=null;
+ function mapBy(a){var m={};(a||[]).forEach(function(x){if(x&&x.id)m[x.id]=x});return m}
+ function take(){var u=U();return {task:mapBy(u.tasks),note:mapBy(u.notes),def:mapBy(u.defaults),sn:mapBy(u.sanity)}}
+ function titleOf(en){var i=en.item||{};
+  if(en.kind==='task')return 'Task '+(i.defect||'')+(i.desc?' \u2013 '+i.desc:'');
+  if(en.kind==='note')return 'Note: '+(i.title||String(i.text||'').slice(0,40)||'(empty)');
+  if(en.kind==='def')return 'Default values: '+(i.taskId||i.sprint||i.iter||'');
+  if(en.kind==='sn')return 'Sanity: '+(i.env||'')+' \u00B7 '+dmy(i.date||'');
+  if(en.kind==='leave')return (i.s==='H'?'Holiday':'Leave')+': '+dmy(en.key||'');
+  return 'Item'}
+ function subOf(en){var i=en.item||{};return en.kind==='task'?((i.hours?i.hours+' h':'')+(i.date?(i.hours?' \u00B7 ':'')+dmy(i.date):'')):''}
+ function icon(k){return {task:'\uD83D\uDCCB',note:'\uD83D\uDCDD',def:'\uD83D\uDCCB',sn:'\u2705',leave:'\uD83C\uDFD6\uFE0F'}[k]||'\uD83D\uDCC4'}
+ function purge(){var u=U(),now=Date.now();u.bin=(u.bin||[]).filter(function(x){return now-x.at<30*DAY}).slice(0,300)}
+ function restoreOne(bid){var u=U(),i=(u.bin||[]).findIndex(function(x){return x.bid===bid});if(i<0)return false;var en=u.bin[i],it=en.item;
+  if(en.kind==='task'){u.tasks=u.tasks||[];if(!u.tasks.some(function(x){return x.id===it.id}))u.tasks.push(it)}
+  else if(en.kind==='note'){u.notes=u.notes||[];if(!u.notes.some(function(x){return x.id===it.id}))u.notes.push(it)}
+  else if(en.kind==='def'){u.defaults=u.defaults||[];if(!u.defaults.some(function(x){return x.id===it.id}))u.defaults.push(it)}
+  else if(en.kind==='sn'){u.sanity=u.sanity||[];if(!u.sanity.some(function(x){return x.id===it.id}))u.sanity.push(it)}
+  else if(en.kind==='leave'){u.att=u.att||{};if(!u.att[en.key])u.att[en.key]=it}
+  u.bin.splice(i,1);return true}
+ function afterBin(){snap=take();save();try{render()}catch(e){}renderBin()}
+ function addBin(gone){var u=U(),now=Date.now(),ids=[];u.bin=u.bin||[];
+  gone.forEach(function(g,i){var e={bid:'b'+now.toString(36)+i+Math.random().toString(36).slice(2,5),kind:g.kind,item:g.item,at:now};if(g.key)e.key=g.key;u.bin.unshift(e);ids.push(e.bid)});
+  purge();
+  say('Moved to the Recycle bin',gone.length>1?gone.length+' items. Tools \u2192 Recycle bin to restore them.':titleOf(gone[0]),{label:'Undo',fn:function(){ids.forEach(restoreOne);afterBin()}})}
+ function binScan(){
+  if(!has())return;
+  if(snapMe!==me||!snap){snapMe=me;snap=take();return}
+  var cur=take(),gone=[];
+  ['task','note','def','sn'].forEach(function(k){for(var id in snap[k])if(!cur[k][id])gone.push({kind:k,item:snap[k][id]})});
+  snap=cur;if(gone.length)addBin(gone)}
+ var _save=window.save;window.save=function(){try{binScan()}catch(e){}return _save.apply(this,arguments)};
+ var _restore=window.restore;if(typeof _restore==='function')window.restore=function(){snap=null;return _restore.apply(this,arguments)};   /* restoring a backup must not fill the bin */
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="clrlv"]');if(!b||!has())return;var d=b.dataset.d,item=A()[d];if(!item)return;
+  setTimeout(function(){if(has()&&!A()[d]){addBin([{kind:'leave',key:d,item:item}]);save()}},0)},true);
+ function renderBin(){var b=$('binBody');if(!b||!has())return;purge();var L=U().bin||[];
+  if(!L.length){b.innerHTML='<p class="meta" style="margin:0">The Recycle bin is empty. Deleted tasks, notes, default values, leave days and Sanity entries stay here for 30 days, so you can bring them back.</p>';return}
+  b.innerHTML='<p class="meta" style="margin:0 0 10px">Deleted items stay here for 30 days.</p><div class="bnbar"><button type="button" class="btn alt" data-bn="all">\u21A9 Restore all ('+L.length+')</button><button type="button" class="btn alt" data-bn="empty">\uD83D\uDDD1 Empty bin</button></div>'+
+   L.map(function(en){var s=subOf(en);return '<div class="bnr"><span class="bni">'+icon(en.kind)+'</span><span class="bnt"><b>'+esc(titleOf(en))+'</b><small>'+esc(s)+(s?' \u00B7 ':'')+'deleted '+ago(en.at)+'</small></span><button type="button" class="btn" data-bn="restore" data-id="'+en.bid+'">\u21A9 Restore</button><button type="button" class="btn alt" data-bn="purge" data-id="'+en.bid+'" aria-label="Delete forever" title="Delete forever">\u2715</button></div>'}).join('')}
+
+ /* ================= Task timer ================= */
+ var TKEY=function(){return 'tm_tmr_'+me};
+ function tget(){try{return JSON.parse(localStorage.getItem(TKEY())||'null')}catch(e){return null}}
+ function tset(o){try{if(o)localStorage.setItem(TKEY(),JSON.stringify(o));else localStorage.removeItem(TKEY())}catch(e){}}
+ function hms(s){s=Math.max(0,Math.floor(s));return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)}
+ function hmsText(s){var h=Math.floor(s/3600),m=Math.round(s%3600/60);return (h?h+' h ':'')+m+' min'}
+ function pill(){var p=$('tmrPill');if(!p){p=document.createElement('button');p.id='tmrPill';p.type='button';p.className='tmrp';p.hidden=true;p.addEventListener('click',function(){var b=document.querySelector('[data-w="timer"]');if(b)b.click()});document.body.appendChild(p)}return p}
+ function tickTimer(){var p=pill();if(!has()||!feat('timer')){p.hidden=true;return}var s=tget();
+  if(!s)p.hidden=true;else{p.hidden=false;p.classList.toggle('run',!s.done);p.textContent=s.done?'\u23F1 Add '+s.hrs+' h':'\u23F1 '+hms((Date.now()-s.start)/1000)}
+  var c=$('tmrClock');if(c&&s&&!s.done)c.textContent=hms((Date.now()-s.start)/1000)}
+ setInterval(tickTimer,1000);
+ function lab(x){return (x.defect||'')+(x.desc?' \u2013 '+x.desc:'')}
+ function renderTimer(){var b=$('tmrBody');if(!b||!has())return;var s=tget(),h='';
+  if(!s){var ts=T().filter(function(x){return x.date===today()});
+   h='<p class="meta" style="margin:0 0 10px">Start the timer when you begin a task and stop it when you finish. The time is added to the task for you.</p><label for="tmrTask">Task</label><select id="tmrTask">'+ts.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(lab(x)+' ('+x.hours+' h)')+'</option>'}).join('')+'<option value="">\u2795 A new task\u2026</option></select><div id="tmrNew"'+(ts.length?' hidden':'')+'><label for="tmrDef">Defect ID</label><input id="tmrDef" maxlength="60" placeholder="1234"><label for="tmrDesc">Description</label><input id="tmrDesc" maxlength="200" placeholder="What are you working on?"></div><p class="err" id="tmrErr" role="alert"></p><button type="button" class="btn full" data-tm="start" style="margin-top:10px">\u25B6 Start</button>'}
+  else if(!s.done)h='<div class="tmrbig" id="tmrClock">'+hms((Date.now()-s.start)/1000)+'</div><p class="tmrwhat">Working on <b class="tmrw"></b></p><p class="meta" style="margin:0 0 10px">You can close this window. The timer keeps running and shows at the bottom of the screen.</p><button type="button" class="btn full" data-tm="stop">\u23F9 Stop</button><button type="button" class="btn alt full" data-tm="cancel" style="margin-top:8px">Cancel timer</button>';
+  else h='<p class="tmrwhat">You worked <b>'+hmsText(s.secs)+'</b> on <b class="tmrw"></b>.</p><label for="tmrHrs">Hours to add</label><input type="number" id="tmrHrs" min="0.05" max="24" step="0.05" value="'+s.hrs+'"><p class="meta" style="margin:6px 0 0">Rounded to the nearest quarter hour. Change it if you like.</p><p class="err" id="tmrErr" role="alert"></p><button type="button" class="btn full" data-tm="add" style="margin-top:10px">\u2795 Add to task</button><button type="button" class="btn alt full" data-tm="discard" style="margin-top:8px">Discard</button>';
+  b.innerHTML=h;var w=b.querySelector('.tmrw');if(w&&s)w.textContent=s.label||'';tickTimer()}
+ function tmAction(a){
+  var s=tget(),er=function(m){var e=$('tmrErr');if(e)e.textContent=m};
+  if(a==='start'){var id=$('tmrTask').value,st={start:Date.now(),date:today(),taskId:id};
+   if(id){var x=T().find(function(z){return z.id===id});if(!x){er('That task is gone. Choose another.');return}st.defect=x.defect;st.desc=x.desc;st.label=lab(x)}
+   else{var d=$('tmrDef').value.trim(),ds=$('tmrDesc').value.trim();if(!d||!ds){er('Enter the Defect ID and a description.');return}st.defect=d;st.desc=ds;st.label=d+' \u2013 '+ds}
+   tset(st);renderTimer();return}
+  if(!s)return;
+  if(a==='stop'){var secs=(Date.now()-s.start)/1000;s.done=1;s.secs=secs;s.hrs=Math.max(.25,Math.round(secs/900)/4);tset(s);renderTimer();return}
+  if(a==='cancel'||a==='discard'){if(!confirm(a==='cancel'?'Cancel this timer? The time is not saved.':'Discard this time? It is not added to any task.'))return;tset(null);renderTimer();tickTimer();return}
+  if(a==='add'){var h=+$('tmrHrs').value;if(!(h>0&&h<=24)){er('Enter hours between 0 and 24.');return}h=r2(h);
+   var d0=s.date,x2=s.taskId?T().find(function(z){return z.id===s.taskId}):null;
+   if(x2){x2.hours=r2(+x2.hours+h);if(x2.jira==='done')x2.jira='pending'}
+   else{T().push(newTask({defect:s.defect,desc:s.desc,hours:h},d0));try{page=Infinity}catch(e){}}
+   tset(null);window.__lastSaved=d0;save();render();renderTimer();tickTimer();say('Time added',h+' h added to '+(s.label||'your task'))}}
+ document.addEventListener('change',function(e){if(e.target.id==='tmrTask'){var n=$('tmrNew');if(n)n.hidden=!!e.target.value}});
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tm]');if(!b||!has())return;e.stopPropagation();e.preventDefault();tmAction(b.dataset.tm)},true);
+
+ /* ================= Streaks and badges ================= */
+ function addD(ds,n){var d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
+ function calc(){var u=U(),tot=dayTotals(),tg=target(),A2=u.att||{},td=today(),keys=Object.keys(tot).sort(),r={cur:0,best:0,tot:tot,tg:tg,hours:0,pw:false,pm:false};
+  if(!keys.length)return r;var first=keys[0];
+  var met=function(d){return tot[d]>=tg},skip=function(d){var w=new Date(d+'T12:00:00').getDay();return !met(d)&&(w===0||w===6||!!A2[d])};
+  keys.forEach(function(k){r.hours+=tot[k]});
+  var run=0;for(var d=first;d<=td;d=addD(d,1)){if(met(d)){run++;if(run>r.best)r.best=run}else if(!skip(d)&&d!==td)run=0}
+  for(var d2=td;d2>=first;d2=addD(d2,-1)){if(met(d2))r.cur++;else if(skip(d2)||d2===td)continue;else break}
+  /* perfect week: Monday to Friday all met (or leave/holiday), at least 3 met */
+  var m0=first,wd=new Date(m0+'T12:00:00').getDay();m0=addD(m0,-((wd+6)%7));
+  for(var mo=m0;addD(mo,4)<=td;mo=addD(mo,7)){var ok=true,n=0;for(var i=0;i<5;i++){var dd=addD(mo,i);if(met(dd))n++;else if(!A2[dd])ok=false}if(ok&&n>=3)r.pw=true}
+  /* perfect month: every weekday of a finished month met (or leave/holiday), at least 10 met */
+  var ym=first.slice(0,7),cm=td.slice(0,7);
+  while(ym<cm){var y=+ym.slice(0,4),mn=+ym.slice(5,7),last=new Date(y,mn,0).getDate(),ok2=true,n2=0;
+   for(var k2=1;k2<=last;k2++){var ds=ym+'-'+pad(k2),w2=new Date(ds+'T12:00:00').getDay();if(w2===0||w2===6)continue;if(met(ds))n2++;else if(!A2[ds])ok2=false}
+   if(ok2&&n2>=10)r.pm=true;ym=mn===12?(y+1)+'-01':y+'-'+pad(mn+1)}
+  return r}
+ function badges(r){var ts=T(),jc=typeof jiraOn==='function'&&jiraOn()&&ts.length>=5&&!ts.some(function(x){return x.jira==='pending'})&&ts.some(function(x){return x.jira==='done'});var sn=(typeof SN==='function'?SN().length:0);
+  var S=function(id,ic,n,N){return {id:id,ic:ic,n:n,ok:r.best>=N,h:r.best>=N?'Earned':'Best streak '+r.best+' of '+N+' days'}};
+  var Hh=function(id,ic,n,N){return {id:id,ic:ic,n:n,ok:r.hours>=N,h:r.hours>=N?'Earned':Math.round(r.hours)+' of '+N+' hours'}};
+  return [S('s3','\uD83D\uDD25','3-day streak',3),S('s5','\u2B50','5-day streak',5),S('s10','\uD83C\uDFC5','10-day streak',10),S('s20','\uD83C\uDFC6','20-day streak',20),S('s30','\uD83D\uDC51','30-day streak',30),
+   {id:'pw',ic:'\uD83D\uDCC5',n:'Perfect week',ok:r.pw,h:r.pw?'Earned':'Hit the target Monday to Friday'},{id:'pm',ic:'\uD83D\uDCC6',n:'Perfect month',ok:r.pm,h:r.pm?'Earned':'Hit the target every weekday of a month'},
+   {id:'jc',ic:'\uD83D\uDD17',n:'Jira clear',ok:jc,h:jc?'Earned':'Every task saved in Jira'}]}
+ function renderStreak(){var b=$('stkBody');if(!b||!has())return;var r=calc(),bd=badges(r),td=today(),t=r.tot[td]||0;
+  var mon=addD(td,-((new Date().getDay()+6)%7)),A2=U().att||{},wk='';
+  ['Mon','Tue','Wed','Thu','Fri'].forEach(function(n,i){var d=addD(mon,i),c,sy;if(r.tot[d]>=r.tg){c='ok';sy='\u2713'}else if(d===td){c='td';sy='\u2026'}else if(d>td){c='';sy='\u2013'}else if(A2[d]){c='';sy='\uD83C\uDFD6\uFE0F'}else{c='no';sy='\u2717'}wk+='<span class="'+c+'">'+n+'<br>'+sy+'</span>'});
+  b.innerHTML='<div class="stkhero"><div class="stkn">\uD83D\uDD25 '+r.cur+'</div><div><b>day streak</b><div class="stkl">Best: '+r.best+' days \u00B7 Today: '+r2(t)+' h of '+r.tg+' h</div></div></div>'+
+   '<p class="meta" style="margin:10px 0 0">A day counts when your hours reach the daily target. Weekends, leave and holidays do not break the streak. Today never breaks it while it is still in progress.</p><div class="stkwk">'+wk+'</div>'+
+   goalsHtml(r)+'<div class="tpfh" style="margin-top:6px">Badges ('+bd.filter(function(x){return x.ok}).length+' of '+bd.length+')</div><div class="bdg">'+bd.map(function(x){return '<div class="bd'+(x.ok?' on':'')+'"><div class="bi">'+x.ic+'</div><b>'+esc(x.n)+'</b><small>'+esc(x.h)+'</small></div>'}).join('')+'</div>'}
+ var lastB=0;
+ function badgeCheck(){if(!has())return;if(!feat('streak')){var c0=$('sbp')&&$('sbp').querySelector('.sbstk');if(c0)c0.remove();return}if(Date.now()-lastB<3000)return;lastB=Date.now();var u=U(),r=calc(),bd=badges(r),earned=bd.filter(function(x){return x.ok}).map(function(x){return x.id});
+  try{goalCheck(r)}catch(e){console.error('goals',e)}
+  var sbp=$('sbp');if(sbp){var c=sbp.querySelector('.sbstk');if(r.cur>0){if(!c){c=document.createElement('span');c.className='sbstk';sbp.appendChild(c)}c.textContent='\uD83D\uDD25 '+r.cur;c.title=r.cur+'-day streak'}else if(c)c.remove()}
+  if(!Array.isArray(u.badgesSeen)){u.badgesSeen=earned;save();return}   /* first time: do not announce what you already earned */
+  var nw=bd.filter(function(x){return x.ok&&u.badgesSeen.indexOf(x.id)<0});
+  if(nw.length){u.badgesSeen=earned;save();say('New badge earned!',nw.map(function(x){return x.ic+' '+x.n}).join(', '))}}
+ var _render=window.render;window.render=function(){var r=_render.apply(this,arguments);try{applyFeat()}catch(e){}try{badgeCheck()}catch(e){}return r};
+
+ /* ================= Templates and recurring tasks ================= */
+ var tplEdit=null,WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ var tpls=function(){var u=U();u.tpl=u.tpl||[];return u.tpl};
+ function repText(t){if(!t.auto||!t.days||!t.days.length)return 'No automatic repeat';var d=t.days.slice().sort(function(a,b){return a-b});if(d.join()==='1,2,3,4,5')return 'Added automatically every weekday';if(d.length===7)return 'Added automatically every day';return 'Added automatically on '+d.map(function(i){return WD[i]}).join(', ')}
+ function renderTpl(){var b=$('tplBody');if(!b||!has())return;var L=tpls(),e=tplEdit?L.find(function(t){return t.id===tplEdit}):null,v=e||{name:'',defect:'',desc:'',hours:1,sprint:'',taskId:'',iter:'',notes:'',auto:false,days:[1,2,3,4,5]};
+  var seen={},recent=T().slice().sort(function(a,c){return (c.at||0)-(a.at||0)}).filter(function(x){var k=x.defect+'|'+x.desc;if(seen[k]||!x.defect)return false;seen[k]=1;return true}).slice(0,30);
+  var inp=function(id,l,val,ph,ex){return '<label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(val==null?'':val)+'" placeholder="'+ph+'" '+(ex||'')+'>'};
+  b.innerHTML='<p class="meta" style="margin:0 0 6px">Save a task you repeat. Add it in one tap, or let the app add it for you on the days you choose.</p>'+
+   (L.length?L.map(function(t){return '<div class="tplr"><b>'+esc(t.name)+'</b><small>'+esc(t.defect)+' \u00B7 '+esc(t.desc)+' \u00B7 '+t.hours+' h<br>'+esc(repText(t))+'</small><div class="tplb"><button type="button" class="btn" data-tp="add" data-id="'+t.id+'">\u2795 Add to today</button><button type="button" class="btn alt" data-tp="edit" data-id="'+t.id+'">\u270E Edit</button><button type="button" class="btn alt" data-tp="del" data-id="'+t.id+'">\uD83D\uDDD1 Delete</button></div></div>'}).join(''):'<p class="meta">No templates yet. Create your first one below.</p>')+
+   '<div class="tpfh">'+(e?'Edit template':'New template')+'</div>'+
+   (e?'':'<select id="tpFrom"><option value="">Start from one of my tasks\u2026</option>'+recent.map(function(x,i){return '<option value="'+i+'">'+esc(lab(x))+'</option>'}).join('')+'</select>')+
+   inp('tpN','Template name',v.name,'Daily stand-up','maxlength="40"')+inp('tpD','Defect ID',v.defect,'1234','maxlength="60"')+inp('tpS','Description',v.desc,'What is this task?','maxlength="200"')+
+   inp('tpH','Hours',v.hours,'1','type="number" min="0.05" max="24" step="0.05"')+inp('tpSp','Sprint ID (optional)',v.sprint,'','maxlength="60"')+inp('tpT','Task ID (optional)',v.taskId,'','maxlength="60"')+inp('tpI','Iteration (optional)',v.iter,'','maxlength="60"')+inp('tpNt','Notes (optional)',v.notes,'','maxlength="300"')+
+   '<label class="chk" style="margin-top:12px"><input type="checkbox" id="tpAuto"'+(v.auto?' checked':'')+'> Add this task automatically on these days</label><div class="tpwd">'+[1,2,3,4,5,6,0].map(function(d){return '<label><input type="checkbox" data-wd="'+d+'"'+((v.days||[]).indexOf(d)>=0?' checked':'')+'> '+WD[d]+'</label>'}).join('')+'</div>'+
+   '<p class="meta" style="margin:0">Automatic adding happens while the app is open (or the next time you open it that day). Leave days and holidays are skipped, and a task is never added twice in one day.</p><p class="err" id="tpErr" role="alert"></p>'+
+   '<button type="button" class="btn full" data-tp="save" style="margin-top:10px">'+(e?'\uD83D\uDCBE Save changes':'\uD83D\uDCBE Save template')+'</button>'+(e?'<button type="button" class="btn alt full" data-tp="clear" style="margin-top:8px">Cancel</button>':'')}
+ function createFromTpl(t,date){var x=newTask({defect:t.defect,desc:t.desc,hours:t.hours,sprint:t.sprint,taskId:t.taskId,iter:t.iter,notes:t.notes},date);x.tpl=t.id;T().push(x);window.__lastSaved=date;return x}
+ function tpAction(a,id){
+  var L=tpls(),t=L.find(function(z){return z.id===id}),er=function(m){var e=$('tpErr');if(e)e.textContent=m};
+  if(a==='add'&&t){var td=today();if(T().some(function(x){return x.date===td&&x.defect===t.defect&&x.desc===t.desc})&&!confirm('This task is already added today. Add it again?'))return;
+   createFromTpl(t,td);try{page=Infinity}catch(e){}save();render();say('Task added from template',t.name+' \u00B7 '+t.hours+' h');return}
+  if(a==='edit'&&t){tplEdit=id;renderTpl();var n=$('tpN');if(n)n.scrollIntoView({block:'center'});return}
+  if(a==='del'&&t){if(!confirm('Delete the template "'+t.name+'"? Tasks already added stay.'))return;U().tpl=L.filter(function(z){return z.id!==id});if(tplEdit===id)tplEdit=null;save();renderTpl();return}
+  if(a==='clear'){tplEdit=null;renderTpl();return}
+  if(a==='save'){var v=function(i){return ($(i).value||'').trim()},h=+$('tpH').value,days=[].filter.call(document.querySelectorAll('#tplBody [data-wd]'),function(c){return c.checked}).map(function(c){return +c.dataset.wd}),auto=$('tpAuto').checked;
+   if(!v('tpN')){er('Give the template a name.');return}if(!v('tpD')){er('Enter the Defect ID.');return}if(!v('tpS')){er('Enter a description.');return}if(!(h>0&&h<=24)){er('Enter hours between 0 and 24.');return}if(auto&&!days.length){er('Choose at least one day for the automatic repeat.');return}
+   var o={name:v('tpN'),defect:v('tpD'),desc:v('tpS'),hours:r2(h),sprint:v('tpSp'),taskId:v('tpT'),iter:v('tpI'),notes:v('tpNt'),auto:auto,days:days};
+   var te=tplEdit?L.find(function(z){return z.id===tplEdit}):null;
+   if(te)Object.assign(te,o);else{o.id='tp'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);o.last='';L.push(o)}
+   tplEdit=null;save();renderTpl();say('Template saved',o.name+(auto?' \u00B7 '+repText(o).toLowerCase():''));setTimeout(recurTick,300)}}
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tp]');if(!b||!has())return;e.stopPropagation();e.preventDefault();tpAction(b.dataset.tp,b.dataset.id)},true);
+ document.addEventListener('change',function(e){if(e.target.id!=='tpFrom'||e.target.value==='')return;
+  var seen={},recent=T().slice().sort(function(a,c){return (c.at||0)-(a.at||0)}).filter(function(x){var k=x.defect+'|'+x.desc;if(seen[k]||!x.defect)return false;seen[k]=1;return true}).slice(0,30),x=recent[+e.target.value];if(!x)return;
+  var set=function(i,v){if($(i))$(i).value=v==null?'':v};set('tpN',x.desc.slice(0,40));set('tpD',x.defect);set('tpS',x.desc);set('tpH',x.hours);set('tpSp',x.sprint);set('tpT',x.taskId);set('tpI',x.iter);set('tpNt',x.notes)});
+ function recurTick(){if(!has()||!feat('tpl'))return;var app=$('app');if(app&&app.hidden)return;var u=U(),td=today(),dow=new Date().getDay(),made=[];
+  (u.tpl||[]).forEach(function(t){if(!t.auto||!t.days||t.days.indexOf(dow)<0||t.last===td)return;
+   if((u.att||{})[td]){t.last=td;return}
+   if(T().some(function(x){return x.date===td&&x.defect===t.defect&&x.desc===t.desc})){t.last=td;return}
+   createFromTpl(t,td);t.last=td;made.push(t.name)});
+  if(made.length){try{page=Infinity}catch(e){}save();render();say('Recurring task'+(made.length>1?'s':'')+' added for today',made.join(', '))}}
+ setInterval(recurTick,60000);setTimeout(recurTick,3500);
+
+ /* ================= Repeating goals ================= */
+ var GD=[{k:'h1',kind:'h',t:100,ic:'\u23F3'},{k:'h2',kind:'h',t:500,ic:'\u231B'},{k:'h3',kind:'h',t:1000,ic:'\uD83C\uDF96\uFE0F'},{k:'sn',kind:'s',t:10,ic:'\uD83E\uDDEA'}];
+ function goals(){var u=U();u.goals=u.goals||{};GD.forEach(function(d){if(!u.goals[d.k])u.goals[d.k]={on:true,t:d.t,n:0}});return u.goals}
+ function gTotal(kind,r){return kind==='h'?r.hours:(typeof SN==='function'?SN().length:0)}
+ function goalCheck(r){var G=goals(),msg=[],ch=false;
+  GD.forEach(function(d){var g=G[d.k];if(!g.on)return;var tot=gTotal(d.kind,r),t=+g.t>0?+g.t:d.t;
+   if(g.base===undefined){var k0=Math.floor(tot/t);g.n=k0;g.base=k0*t;ch=true;return}   /* first time: what you already did counts silently */
+   if(tot<g.base){g.base=tot;ch=true}
+   var k=Math.floor((tot-g.base+1e-9)/t);
+   if(k>0){g.n=(g.n||0)+k;g.base=r2(g.base+k*t);ch=true;msg.push(d.ic+' Every '+t+' '+(d.kind==='h'?'hours':'Sanity entries')+': +'+k+' (completed '+g.n+' time'+(g.n===1?'':'s')+')')}});
+  if(ch)save();
+  if(msg.length)say('Goal reached! +1',msg.join('  \u00B7  ')+'. The counter started again from 0.')}
+ function goalsHtml(r){var G=goals(),done=0;GD.forEach(function(d){done+=G[d.k].n||0});
+  return '<div class="tpfh" style="margin-top:6px">Goals that repeat ('+done+' completed in all)</div><p class="meta" style="margin:0 0 4px">Each goal counts up, adds +1 when it is reached, then starts again from 0 by itself. Change the number to any value you like. Changing it starts that counter from 0 again.</p>'+
+   GD.map(function(d){var g=G[d.k],tot=gTotal(d.kind,r),t=+g.t>0?+g.t:d.t,prog=Math.min(t,Math.max(0,tot-(g.base||0))),pc=Math.round(prog/t*100),unit=d.kind==='h'?'hours logged':'Sanity entries',n=g.n||0;
+    return '<div class="gl'+(g.on?'':' off')+'"><div class="glh"><span class="gli">'+d.ic+'</span><span class="glt1">Every</span><input type="number" class="glt" data-g="'+d.k+'" min="1" max="100000" step="1" value="'+t+'" aria-label="Goal number"><span class="glt1">'+unit+'</span><label class="glsw"><input type="checkbox" data-gon="'+d.k+'"'+(g.on?' checked':'')+'> On</label></div><div class="glb"><i style="width:'+pc+'%"></i></div><div class="gls">'+(g.on?r2(prog)+' of '+t+' \u00B7 ':'Turned off \u00B7 ')+'Completed <b>'+n+'</b> time'+(n===1?'':'s')+'</div></div>'}).join('')}
+ document.addEventListener('change',function(e){var t=e.target;if(!has()||!t)return;
+  if(t.classList&&t.classList.contains('glt')){var g=goals()[t.dataset.g],d=GD.filter(function(x){return x.k===t.dataset.g})[0],v=Math.round(+t.value);if(!(v>=1&&v<=100000)){t.value=g.t;return}
+   g.t=v;g.base=gTotal(d.kind,calc());save();renderStreak();say('Goal updated','Now every '+v+' '+(d.kind==='h'?'hours':'Sanity entries')+'. The counter starts from 0.')}
+  else if(t.dataset&&t.dataset.gon){var g2=goals()[t.dataset.gon],d2=GD.filter(function(x){return x.k===t.dataset.gon})[0];g2.on=t.checked;if(g2.on)g2.base=gTotal(d2.kind,calc());save();renderStreak()}});
+
+ /* ================= Feature switches ================= */
+ var feat=function(k){var f=has()&&U().feat;return !(f&&f[k]===false)};
+ function applyFeat(){var c=document.body.classList;c.toggle('no-f-streak',!feat('streak'));c.toggle('no-f-tpl',!feat('tpl'));c.toggle('no-f-timer',!feat('timer'))}
+ function renderFsw(){var b=$('fswBody');if(!b||!has())return;
+  var row=function(id,ic,n,t,on,first){return '<label class="chk"'+(first?'':' style="margin-top:14px"')+'><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+ic+' '+n+'</label><p class="meta" style="margin:0">'+t+'</p>'};
+  b.innerHTML='<p class="meta" style="margin:0 0 12px">Turn a feature off if you do not use it. Its menu item and its automatic actions stop. Everything you saved stays, and comes back when you turn it on again.</p>'+
+   row('fswStreak','\uD83D\uDD25','Streaks &amp; badges','Streak counter, badges and the goals that repeat. Off: no streak chip and no goal messages.',feat('streak'),1)+
+   row('fswTpl','\uD83D\uDD01','Templates &amp; recurring','Saved tasks and automatic adding. Off: no task is added automatically.',feat('tpl'))+
+   row('fswTimer','\u23F1\uFE0F','Task timer','The timer and its button at the bottom of the screen. Off: the button is hidden.',feat('timer'))}
+ document.addEventListener('change',function(e){var id=e.target&&e.target.id,k={fswStreak:'streak',fswTpl:'tpl',fswTimer:'timer'}[id];if(!k||!has())return;
+  var u=U();u.feat=u.feat||{};u.feat[k]=e.target.checked;save();applyFeat();tickTimer();
+  if(k==='tpl'&&e.target.checked)setTimeout(recurTick,300);if(k==='streak'){lastB=0;try{badgeCheck()}catch(x){}}});
+
+ /* ================= wiring ================= */
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bn]');if(!b||!has())return;e.stopPropagation();e.preventDefault();var a=b.dataset.bn,id=b.dataset.id;
+  if(a==='restore'){restoreOne(id);afterBin();say('Restored','The item is back where it was.')}
+  else if(a==='purge'){if(!confirm('Delete this item for good? It cannot be restored.'))return;U().bin=(U().bin||[]).filter(function(x){return x.bid!==id});save();renderBin()}
+  else if(a==='all'){(U().bin||[]).slice().forEach(function(x){restoreOne(x.bid)});afterBin();say('Restored','Everything in the bin is back.')}
+  else if(a==='empty'){if(!confirm('Empty the Recycle bin? These items are deleted for good.'))return;U().bin=[];save();renderBin()}},true);
+ var _f=window.funSync;window.funSync=function(){if(_f)_f();try{applyFeat();renderFsw()}catch(e){console.error('feat',e)}try{renderBin()}catch(e){console.error('bin',e)}try{renderTimer()}catch(e){console.error('timer',e)}try{renderStreak()}catch(e){console.error('streak',e)}try{renderTpl()}catch(e){console.error('tpl',e)}};
+ /* refresh a window's content the moment it is opened */
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-w]');if(!b||!has())return;var k=b.dataset.w;
+  try{if(typeof window.funSync==='function')window.funSync()}catch(x){console.error('sync',x)}   /* every settings window shows what is really saved, also right after a refresh */
+  try{if(k==='bin')renderBin();else if(k==='timer')renderTimer();else if(k==='streak')renderStreak();else if(k==='tpl'){tplEdit=null;renderTpl()}else if(k==='featsw')renderFsw()}catch(x){console.error(k,x)}},true);
+ setTimeout(function(){tickTimer();try{badgeCheck()}catch(e){}},1500);
+ setInterval(function(){try{badgeCheck()}catch(e){}},5000);   /* announce a new badge even if nothing redraws the page */
+})();
+</script>
+<style>
+/* repeating goals and feature switches */
+body.no-f-streak #sb [data-w="streak"],body.no-f-tpl #sb [data-w="tpl"],body.no-f-timer #sb [data-w="timer"]{display:none!important}
+.gl{padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.gl.off{opacity:.6}
+.glh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.gli{font-size:1.2rem}.glt1{font-size:.85rem;font-weight:700}
+.glt{width:86px!important;padding:6px 8px!important;text-align:center;font-weight:800}
+.glsw{margin-left:auto;display:inline-flex;align-items:center;gap:4px;margin-top:0;margin-bottom:0;font-size:.8rem;cursor:pointer}.glsw input{width:auto;margin:0}
+.glb{height:8px;border-radius:99px;background:var(--soft);margin:8px 0 4px;overflow:hidden}.glb i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#38bdf8);border-radius:99px;transition:width .4s}
+.gls{font-size:.78rem;color:var(--mute)}.gls b{color:var(--ink)}
 </style>
 </body></html>
