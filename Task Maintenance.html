@@ -3772,12 +3772,12 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
 
  /* ================= Streaks and badges ================= */
  function addD(ds,n){var d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
- function calc(){var u=U(),tot=dayTotals(),tg=target(),A2=u.att||{},td=today(),keys=Object.keys(tot).sort(),r={cur:0,best:0,tot:tot,tg:tg,hours:0,pw:false,pm:false};
+ function calc(){var u=U(),tot=dayTotals(),tg=target(),A2=u.att||{},td=today(),keys=Object.keys(tot).sort(),r={cur:0,best:0,tot:tot,tg:tg,hours:0,pw:false,pm:false,days:[]};
   if(!keys.length)return r;var first=keys[0];
   var met=function(d){return tot[d]>=tg},skip=function(d){var w=new Date(d+'T12:00:00').getDay();return !met(d)&&(w===0||w===6||!!A2[d])};
   keys.forEach(function(k){r.hours+=tot[k]});
   var run=0;for(var d=first;d<=td;d=addD(d,1)){if(met(d)){run++;if(run>r.best)r.best=run}else if(!skip(d)&&d!==td)run=0}
-  for(var d2=td;d2>=first;d2=addD(d2,-1)){if(met(d2))r.cur++;else if(skip(d2)||d2===td)continue;else break}
+  for(var d2=td;d2>=first;d2=addD(d2,-1)){if(met(d2)){r.cur++;r.days.push(d2)}else if(skip(d2)||d2===td)continue;else break}
   /* perfect week: Monday to Friday all met (or leave/holiday), at least 3 met */
   var m0=first,wd=new Date(m0+'T12:00:00').getDay();m0=addD(m0,-((wd+6)%7));
   for(var mo=m0;addD(mo,4)<=td;mo=addD(mo,7)){var ok=true,n=0;for(var i=0;i<5;i++){var dd=addD(mo,i);if(met(dd))n++;else if(!A2[dd])ok=false}if(ok&&n>=3)r.pw=true}
@@ -3788,16 +3788,16 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
    if(ok2&&n2>=10)r.pm=true;ym=mn===12?(y+1)+'-01':y+'-'+pad(mn+1)}
   return r}
  function badges(r){var ts=T(),jc=typeof jiraOn==='function'&&jiraOn()&&ts.length>=5&&!ts.some(function(x){return x.jira==='pending'})&&ts.some(function(x){return x.jira==='done'});var sn=(typeof SN==='function'?SN().length:0);
-  var S=function(id,ic,n,N){return {id:id,ic:ic,n:n,ok:r.best>=N,h:r.best>=N?'Earned':'Best streak '+r.best+' of '+N+' days'}};
+  var S=function(id,ic,n,N){return {id:id,ic:ic,n:n,ok:r.best>=N,h:r.best>=N?'Earned':'Hit your daily target '+N+' days in a row. Your best so far: '+r.best+' day'+(r.best===1?'':'s')}};
   var Hh=function(id,ic,n,N){return {id:id,ic:ic,n:n,ok:r.hours>=N,h:r.hours>=N?'Earned':Math.round(r.hours)+' of '+N+' hours'}};
   return [S('s3','\uD83D\uDD25','3-day streak',3),S('s5','\u2B50','5-day streak',5),S('s10','\uD83C\uDFC5','10-day streak',10),S('s20','\uD83C\uDFC6','20-day streak',20),S('s30','\uD83D\uDC51','30-day streak',30),
-   {id:'pw',ic:'\uD83D\uDCC5',n:'Perfect week',ok:r.pw,h:r.pw?'Earned':'Hit the target Monday to Friday'},{id:'pm',ic:'\uD83D\uDCC6',n:'Perfect month',ok:r.pm,h:r.pm?'Earned':'Hit the target every weekday of a month'},
-   {id:'jc',ic:'\uD83D\uDD17',n:'Jira clear',ok:jc,h:jc?'Earned':'Every task saved in Jira'}]}
+   {id:'pw',ic:'\uD83D\uDCC5',n:'Perfect week',ok:r.pw,h:r.pw?'Earned':'Hit your daily target every day, Monday to Friday'},{id:'pm',ic:'\uD83D\uDCC6',n:'Perfect month',ok:r.pm,h:r.pm?'Earned':'Hit your daily target on every weekday of a month'},
+   {id:'jc',ic:'\uD83D\uDD17',n:'Jira clear',ok:jc,h:jc?'Earned':'Save every task in Jira (at least 5 tasks)'}]}
  function renderStreak(){var b=$('stkBody');if(!b||!has())return;var r=calc(),bd=badges(r),td=today(),t=r.tot[td]||0;
   var mon=addD(td,-((new Date().getDay()+6)%7)),A2=U().att||{},wk='';
-  ['Mon','Tue','Wed','Thu','Fri'].forEach(function(n,i){var d=addD(mon,i),c,sy;if(r.tot[d]>=r.tg){c='ok';sy='\u2713'}else if(d===td){c='td';sy='\u2026'}else if(d>td){c='';sy='\u2013'}else if(A2[d]){c='';sy='\uD83C\uDFD6\uFE0F'}else{c='no';sy='\u2717'}wk+='<span class="'+c+'">'+n+'<br>'+sy+'</span>'});
+  ['Mon','Tue','Wed','Thu','Fri'].forEach(function(n,i){var d=addD(mon,i),c,sy;if(d>td&&r.tot[d]>=r.tg){c='pl';sy='\uD83D\uDCC5'}else if(r.tot[d]>=r.tg){c='ok';sy='\u2713'}else if(d===td){c='td';sy='\u2026'}else if(d>td){c='';sy='\u2013'}else if(A2[d]){c='';sy='\uD83C\uDFD6\uFE0F'}else{c='no';sy='\u2717'}wk+='<span class="'+c+'">'+n+'<br>'+sy+'</span>'});
   b.innerHTML='<div class="stkhero"><div class="stkn">\uD83D\uDD25 '+r.cur+'</div><div><b>day streak</b><div class="stkl">Best: '+r.best+' days \u00B7 Today: '+r2(t)+' h of '+r.tg+' h</div></div></div>'+
-   '<p class="meta" style="margin:10px 0 0">A day counts when your hours reach the daily target. Weekends, leave and holidays do not break the streak. Today never breaks it while it is still in progress.</p><div class="stkwk">'+wk+'</div>'+
+   '<p class="meta" style="margin:10px 0 0">A day counts when your hours reach the daily target. Weekends, leave and holidays do not break the streak. Today never breaks it while it is still in progress.</p><p class="meta" style="margin:6px 0 0"><b>Days counted in the streak:</b> '+(r.days.length?r.days.slice(0,7).map(function(d){return dmy(d).slice(0,5)}).join(', ')+(r.days.length>7?' \u2026':''):'none yet')+'</p><div class="stkwk">'+wk+'</div><p class="meta" style="margin:0 0 6px;font-size:.72rem">\u2713 target met \u00B7 \u2717 missed \u00B7 \u2026 today, still in progress \u00B7 \uD83D\uDCC5 hours entered ahead for a day that has not come yet (counted when that day comes) \u00B7 \uD83C\uDFD6\uFE0F leave or holiday</p>'+
    goalsHtml(r)+'<div class="tpfh" style="margin-top:6px">Badges ('+bd.filter(function(x){return x.ok}).length+' of '+bd.length+')</div><div class="bdg">'+bd.map(function(x){return '<div class="bd'+(x.ok?' on':'')+'"><div class="bi">'+x.ic+'</div><b>'+esc(x.n)+'</b><small>'+esc(x.h)+'</small></div>'}).join('')+'</div>'}
  var lastB=0;
  function badgeCheck(){if(!has())return;if(!feat('streak')){var c0=$('sbp')&&$('sbp').querySelector('.sbstk');if(c0)c0.remove();return}if(Date.now()-lastB<3000)return;lastB=Date.now();var u=U(),r=calc(),bd=badges(r),earned=bd.filter(function(x){return x.ok}).map(function(x){return x.id});
@@ -3852,23 +3852,26 @@ dialog.tmdrag,dialog.tmdrag *{user-select:none!important}
 
  /* ================= Repeating goals ================= */
  var GD=[{k:'h1',kind:'h',t:100,ic:'\u23F3'},{k:'h2',kind:'h',t:500,ic:'\u231B'},{k:'h3',kind:'h',t:1000,ic:'\uD83C\uDF96\uFE0F'},{k:'sn',kind:'s',t:10,ic:'\uD83E\uDDEA'}];
- function goals(){var u=U();u.goals=u.goals||{};GD.forEach(function(d){if(!u.goals[d.k])u.goals[d.k]={on:true,t:d.t,n:0}});return u.goals}
+ function goals(){var u=U();u.goals=u.goals||{};GD.forEach(function(d){if(!u.goals[d.k])u.goals[d.k]={on:true,t:d.t,n:0,life:0};var g=u.goals[d.k];if(g.life===undefined)g.life=g.n||0});return u.goals}
  function gTotal(kind,r){return kind==='h'?r.hours:(typeof SN==='function'?SN().length:0)}
  function goalCheck(r){var G=goals(),msg=[],ch=false;
   GD.forEach(function(d){var g=G[d.k];if(!g.on)return;var tot=gTotal(d.kind,r),t=+g.t>0?+g.t:d.t;
-   if(g.base===undefined){var k0=Math.floor(tot/t);g.n=k0;g.base=k0*t;ch=true;return}   /* first time: what you already did counts silently */
+   if(g.base===undefined){var k0=Math.floor(tot/t);g.n=k0;g.life=k0;g.base=k0*t;ch=true;return}   /* first time: what you already did counts silently */
    if(tot<g.base){g.base=tot;ch=true}
    var k=Math.floor((tot-g.base+1e-9)/t);
-   if(k>0){g.n=(g.n||0)+k;g.base=r2(g.base+k*t);ch=true;msg.push(d.ic+' Every '+t+' '+(d.kind==='h'?'hours':'Sanity entries')+': +'+k+' (completed '+g.n+' time'+(g.n===1?'':'s')+')')}});
+   if(k>0){g.n=(g.n||0)+k;g.life=(g.life||0)+k;g.last=Date.now();g.base=r2(g.base+k*t);ch=true;msg.push(d.ic+' Every '+t+' '+(d.kind==='h'?'hours':'Sanity entries')+': +'+k+' (completed '+g.n+' time'+(g.n===1?'':'s')+')')}});
   if(ch)save();
-  if(msg.length)say('Goal reached! +1',msg.join('  \u00B7  ')+'. The counter started again from 0.')}
- function goalsHtml(r){var G=goals(),done=0;GD.forEach(function(d){done+=G[d.k].n||0});
-  return '<div class="tpfh" style="margin-top:6px">Goals that repeat ('+done+' completed in all)</div><p class="meta" style="margin:0 0 4px">Each goal counts up, adds +1 when it is reached, then starts again from 0 by itself. Change the number to any value you like. Changing it starts that counter from 0 again.</p>'+
-   GD.map(function(d){var g=G[d.k],tot=gTotal(d.kind,r),t=+g.t>0?+g.t:d.t,prog=Math.min(t,Math.max(0,tot-(g.base||0))),pc=Math.round(prog/t*100),unit=d.kind==='h'?'hours logged':'Sanity entries',n=g.n||0;
-    return '<div class="gl'+(g.on?'':' off')+'"><div class="glh"><span class="gli">'+d.ic+'</span><span class="glt1">Every</span><input type="number" class="glt" data-g="'+d.k+'" min="1" max="100000" step="1" value="'+t+'" aria-label="Goal number"><span class="glt1">'+unit+'</span><label class="glsw"><input type="checkbox" data-gon="'+d.k+'"'+(g.on?' checked':'')+'> On</label></div><div class="glb"><i style="width:'+pc+'%"></i></div><div class="gls">'+(g.on?r2(prog)+' of '+t+' \u00B7 ':'Turned off \u00B7 ')+'Completed <b>'+n+'</b> time'+(n===1?'':'s')+'</div></div>'}).join('')}
+  if(msg.length){say('Goal reached! +1',msg.join('  \u00B7  ')+'. The counter started again from 0.');try{renderStreak()}catch(e){}}}
+ function whenTxt(ms){var d=new Date(ms);return dmy(iso(d)).slice(0,5)+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+ function goalsHtml(r){var G=goals(),life=0;GD.forEach(function(d){life+=G[d.k].life||0});var snc=typeof SN==='function'?SN().length:0;
+  return '<div class="tpfh" style="margin-top:6px">Goals that repeat ('+life+' completed in all)</div>'+
+   '<p class="meta" style="margin:0 0 4px">Each goal counts up. When it is reached you get <b>+1</b>, and it starts again from 0 by itself. Example: "3 of 10" means 3 are counted since the last +1, and 7 more give the next +1.</p>'+
+   '<p class="meta" style="margin:0 0 4px">You have logged <b>'+r2(r.hours)+' hours</b> and <b>'+snc+' Sanity entr'+(snc===1?'y':'ies')+'</b> in all. Change a number to any value you like. That goal then starts from 0 again and its "completed" count starts again too. The "in all" total is kept.</p>'+
+   GD.map(function(d){var g=G[d.k],tot=gTotal(d.kind,r),t=+g.t>0?+g.t:d.t,prog=Math.min(t,Math.max(0,tot-(g.base||0))),rem=r2(t-prog),pc=Math.round(prog/t*100),word=d.kind==='h'?(rem===1?'hour':'hours'):(rem===1?'Sanity entry':'Sanity entries'),unit=d.kind==='h'?'hours logged':'Sanity entries',n=g.n||0,L=g.life||0;
+    return '<div class="gl'+(g.on?'':' off')+'"><div class="glh"><span class="gli">'+d.ic+'</span><span class="glt1">Every</span><input type="number" class="glt" data-g="'+d.k+'" min="1" max="100000" step="1" value="'+t+'" aria-label="Goal number"><span class="glt1">'+unit+'</span><label class="glsw"><input type="checkbox" data-gon="'+d.k+'"'+(g.on?' checked':'')+'> On</label></div><div class="glb"><i style="width:'+pc+'%"></i></div><div class="gls">'+(g.on?'Counted: <b>'+r2(prog)+' of '+t+'</b> \u00B7 '+rem+' more '+word+' for the next +1<br>':'Turned off<br>')+'Completed <b>'+n+'</b> time'+(n===1?'':'s')+(L!==n?' at this number \u00B7 <b>'+L+'</b> in all':'')+(g.last?'<br>Last +1: '+whenTxt(g.last):'')+(t===1&&g.on?'<br>Every single one gives +1, so right after each +1 this shows 0 of 1.':'')+'</div></div>'}).join('')}
  document.addEventListener('change',function(e){var t=e.target;if(!has()||!t)return;
   if(t.classList&&t.classList.contains('glt')){var g=goals()[t.dataset.g],d=GD.filter(function(x){return x.k===t.dataset.g})[0],v=Math.round(+t.value);if(!(v>=1&&v<=100000)){t.value=g.t;return}
-   g.t=v;g.base=gTotal(d.kind,calc());save();renderStreak();say('Goal updated','Now every '+v+' '+(d.kind==='h'?'hours':'Sanity entries')+'. The counter starts from 0.')}
+   g.t=v;g.base=gTotal(d.kind,calc());g.n=0;save();renderStreak();say('Goal updated','Now every '+v+' '+(d.kind==='h'?'hours':'Sanity entries')+'. Counting starts from 0 again. Your "in all" total is kept.')}
   else if(t.dataset&&t.dataset.gon){var g2=goals()[t.dataset.gon],d2=GD.filter(function(x){return x.k===t.dataset.gon})[0];g2.on=t.checked;if(g2.on)g2.base=gTotal(d2.kind,calc());save();renderStreak()}});
 
  /* ================= Feature switches ================= */
@@ -3908,5 +3911,10 @@ body.no-f-streak #sb [data-w="streak"],body.no-f-tpl #sb [data-w="tpl"],body.no-
 .glsw{margin-left:auto;display:inline-flex;align-items:center;gap:4px;margin-top:0;margin-bottom:0;font-size:.8rem;cursor:pointer}.glsw input{width:auto;margin:0}
 .glb{height:8px;border-radius:99px;background:var(--soft);margin:8px 0 4px;overflow:hidden}.glb i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#38bdf8);border-radius:99px;transition:width .4s}
 .gls{font-size:.78rem;color:var(--mute)}.gls b{color:var(--ink)}
+</style>
+<style>
+.stkwk .pl{border-style:dashed;border-color:#38bdf8;background:rgba(56,189,248,.08)}
+#stkBody .meta b,#stkBody .gls b,#tplBody .meta b,#fswBody .meta b{display:inline!important;margin:0!important}
+.swin p.meta,.swin .gls{display:block!important}   /* the card style lays a paragraph out in a row; in settings windows it must read as normal text */
 </style>
 </body></html>
